@@ -11,6 +11,8 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.content.ContextCompat
+import com.wireguard.android.R
 
 class SlideToConnectView @JvmOverloads constructor(
     context: Context,
@@ -20,13 +22,13 @@ class SlideToConnectView @JvmOverloads constructor(
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(1f)
-        color = 0x668ED8FF
+        color = ContextCompat.getColor(context, R.color.eleven_stroke)
     }
     private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFE0F6FF.toInt()
+        color = ContextCompat.getColor(context, R.color.eleven_accent)
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFEAF7FF.toInt()
+        color = ContextCompat.getColor(context, R.color.elev_text_primary)
         textSize = dp(12f)
         textAlign = Paint.Align.CENTER
         typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
@@ -59,7 +61,10 @@ class SlideToConnectView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val radius = height / 2f
-        trackPaint.color = if (connected) 0xCC285C78.toInt() else 0xAA18374D.toInt()
+        trackPaint.color = ContextCompat.getColor(
+            context,
+            if (connected) R.color.eleven_connected_track else R.color.eleven_surface_raised
+        )
         canvas.drawRoundRect(track, radius, radius, trackPaint)
         canvas.drawRoundRect(track, radius, radius, strokePaint)
         val label = if (connected) "SLIDE TO DISCONNECT" else "SLIDE TO CONNECT"
@@ -68,7 +73,7 @@ class SlideToConnectView @JvmOverloads constructor(
         val thumbRadius = height * 0.39f
         canvas.drawCircle(thumbCenter, height / 2f, thumbRadius, thumbPaint)
         val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF123044.toInt()
+            color = ContextCompat.getColor(context, R.color.eleven_on_accent)
             textSize = dp(21f)
             textAlign = Paint.Align.CENTER
             typeface = android.graphics.Typeface.DEFAULT_BOLD
