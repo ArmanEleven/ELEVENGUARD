@@ -23,6 +23,7 @@
             android:orientation="vertical">
 
             <HorizontalScrollView
+                android:id="@+id/protocol_filters"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
@@ -138,6 +139,7 @@
             </HorizontalScrollView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/connection_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -341,6 +343,7 @@
                     android:drawableStart="@drawable/ic_eg_servers"
                     android:drawablePadding="8dp"
                     android:drawableTint="@color/elev_text_muted"
+                    android:id="@+id/saved_configs_title"
                     android:text="SAVED CONFIGURATIONS"
                     android:textColor="@color/elev_text_primary"
                     android:textSize="11sp"
