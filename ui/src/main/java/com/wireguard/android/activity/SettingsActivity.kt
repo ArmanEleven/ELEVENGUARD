@@ -32,6 +32,11 @@ import kotlinx.coroutines.withContext
 class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        supportActionBar?.apply {
+            title = getString(R.string.nav_settings)
+            setDisplayHomeAsUpEnabled(true)
+            elevation = 0f
+        }
         if (supportFragmentManager.findFragmentById(android.R.id.content) == null) {
             supportFragmentManager.commit {
                 add(android.R.id.content, SettingsFragment())
