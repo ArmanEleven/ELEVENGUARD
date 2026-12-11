@@ -54,8 +54,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
-import java.net.InetSocketAddress
-import java.net.Socket
+import java.net.InetAddress
 import java.util.Locale
 
 /**
@@ -299,19 +298,35 @@ class TunnelListFragment : BaseFragment() {
 
     private fun runLatencyTest() {
         val currentBinding = binding ?: return
+        val tunnel = selectedTunnel
+        if (tunnel == null) {
+            currentBinding.pingResult.text = "Select server"
+            return
+        }
+
         currentBinding.pingAction.isEnabled = false
         currentBinding.pingResult.text = "Testing…"
         lifecycleScope.launch {
             try {
                 val latency = withContext(Dispatchers.IO) {
+                    val config = tunnel.getConfigAsync()
+                    val endpoint = config.peers
+                        .asSequence()
+                        .mapNotNull { it.endpoint.orElse(null) }
+                        .firstOrNull() ?: return@withContext null
+
+                    // Resolve DNS away from the UI thread, then measure reachability of the
+                    // selected WireGuard peer rather than an unrelated public host.
+                    val resolved = endpoint.getResolved().orElse(endpoint)
+                    val address = InetAddress.getByName(resolved.host)
                     val started = SystemClock.elapsedRealtimeNanos()
-                    Socket().use { socket ->
-                        socket.connect(InetSocketAddress("1.1.1.1", 443), 2500)
-                    }
-                    (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000L
+                    val reachable = address.isReachable(2500)
+                    val elapsed = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000L
+                    if (reachable) elapsed else null
                 }
-                binding?.pingResult?.text = "$latency ms"
-            } catch (_: Exception) {
+                binding?.pingResult?.text = latency?.let { "$it ms" } ?: "No reply"
+            } catch (error: Exception) {
+                Log.w(TAG, "Endpoint reachability test failed", error)
                 binding?.pingResult?.text = "Unavailable"
             } finally {
                 binding?.pingAction?.isEnabled = true
