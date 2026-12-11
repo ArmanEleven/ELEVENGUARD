@@ -1,0 +1,63 @@
+name: Import WireGuard Android base
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wireguard-base-import
+  cancel-in-progress: false
+
+jobs:
+  import-upstream:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ELEVENGUARD
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Import official WireGuard Android source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch master https://github.com/WireGuard/wireguard-android.git /tmp/wireguard-android
+          cp -a /tmp/wireguard-android/. .
+          if [ -f README.md ]; then
+            mv README.md WIREGUARD_UPSTREAM_README.md
+          fi
+          cat > README.md <<'EOF'
+          # ELEVENGUARD
+
+          ELEVENGUARD is an Android multi-protocol VPN client project.
+
+          ## Current base
+
+          The initial source base is the official [WireGuard Android](https://github.com/WireGuard/wireguard-android) project.
+          Its original source files, license notices, and attribution are retained. The upstream README is preserved as
+          [WIREGUARD_UPSTREAM_README.md](WIREGUARD_UPSTREAM_README.md).
+
+          ## Planned architecture
+
+          - A redesigned ELEVENGUARD Android interface
+          - WireGuard backend based on the upstream Android implementation
+          - A separate Xray-core backend for supported proxy protocols
+          - A unified Android VPN service and connection manager
+          - Import support for configuration links, files, clipboard, and subscriptions
+
+          No protocol implementation is considered complete until it is integrated and tested.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No upstream changes to import."
+            exit 0
+          fi
+          git commit -m "Import official WireGuard Android source [skip ci]"
+          git push origin HEAD:main
