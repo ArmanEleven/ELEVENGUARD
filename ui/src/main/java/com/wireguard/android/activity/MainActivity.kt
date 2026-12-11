@@ -30,17 +30,11 @@ import com.wireguard.android.model.ObservableTunnel
  */
 class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener {
     private var actionBar: androidx.appcompat.app.ActionBar? = null
-    private var isTwoPaneLayout = false
     private var backPressedCallback: OnBackPressedCallback? = null
     private var currentTopLevelId = R.id.nav_home
 
     private fun handleBackPressed() {
         val backStackEntries = supportFragmentManager.backStackEntryCount
-        if (isTwoPaneLayout && backStackEntries <= 1) {
-            finish()
-            return
-        }
-
         if (backStackEntries >= 1)
             supportFragmentManager.popBackStack()
 
@@ -77,7 +71,6 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
         actionBar = supportActionBar
         actionBar?.hide()
-        isTwoPaneLayout = findViewById<View?>(R.id.master_detail_wrapper) != null
         supportFragmentManager.addOnBackStackChangedListener(this)
         backPressedCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
 
@@ -166,7 +159,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             R.id.menu_action_edit -> {
                 supportFragmentManager.commit {
                     replace(
-                        if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container,
+                        R.id.list_detail_container,
                         TunnelEditorFragment()
                     )
                     setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
@@ -203,7 +196,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         } else if (backStackEntries == 0) {
             fragmentManager.commit {
                 add(
-                    if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container,
+                    R.id.list_detail_container,
                     TunnelDetailFragment()
                 )
                 setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
