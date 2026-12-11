@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_activity_container"
     android:layout_width="match_parent"
@@ -97,6 +98,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:letterSpacing="0.08"
+                    android:id="@+id/header_section_title"
                     android:text="CONNECTIONS"
                     android:textColor="@color/elev_text_primary"
                     android:textSize="12sp"
@@ -124,10 +126,23 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/list_detail_container"
-            android:name="com.wireguard.android.fragment.TunnelListFragment"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:tag="LIST" />
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/main_bottom_navigation"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_eleven_bottom_nav"
+            app:itemIconTint="@color/eleven_bottom_nav_tint"
+            app:itemTextColor="@color/eleven_bottom_nav_tint"
+            app:itemRippleColor="@color/eleven_glass_highlight"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/main_bottom_navigation"
+            app:elevation="5dp" />
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
