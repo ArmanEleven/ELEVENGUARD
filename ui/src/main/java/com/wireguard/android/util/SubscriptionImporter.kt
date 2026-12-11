@@ -73,7 +73,7 @@ object SubscriptionImporter {
     }
 
     private fun extractConfigLinks(base: URI, html: String): List<Pair<URI, String>> {
-        val hrefPattern = Regex("(?is)href\\s*=\\s*(['\\"])(.*?)\\1")
+        val hrefPattern = Regex("""(?is)href\s*=\s*(['"])(.*?)\1""")
         val found = LinkedHashMap<String, Pair<URI, String>>()
         for (match in hrefPattern.findAll(html)) {
             val href = decodeHtml(match.groupValues[2].trim())
