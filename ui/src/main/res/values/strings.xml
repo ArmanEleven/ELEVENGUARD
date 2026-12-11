@@ -311,4 +311,25 @@ Thanks again for your contribution.</string>
     <string name="add_sheet_title">Add a configuration</string>
     <string name="add_sheet_subtitle">Choose how you want to add a profile.</string>
     <string name="add_sheet_footer">Profiles are imported and validated on this device.</string>
+    <string name="connection_choose_server">Choose a server</string>
+    <string name="connection_no_server">No server selected</string>
+    <string name="connection_panel_title">Connection</string>
+    <string name="view_details">View details</string>
+    <string name="home_protocol">Protocol</string>
+    <string name="home_protocol_wireguard">WireGuard</string>
+    <string name="home_selected_server">SELECTED SERVER</string>
+    <string name="home_tunnel_ip">Tunnel IP address</string>
+    <string name="home_ip_unavailable">Unavailable</string>
+    <string name="home_traffic">Traffic</string>
+    <string name="home_download">Download</string>
+    <string name="home_upload">Upload</string>
+    <string name="home_session">Session</string>
+    <string name="home_uptime">Connected time</string>
+    <string name="home_handshake">Last handshake</string>
+    <string name="home_profiles">Saved profiles</string>
+    <string name="home_choose_server">Choose server</string>
+    <string name="settings_ui_category">UI Settings</string>
+    <string name="settings_vpn_category">VPN Settings</string>
+    <string name="settings_advanced_category">Advanced Settings</string>
+    <string name="settings_about_category">About</string>
 </resources>
