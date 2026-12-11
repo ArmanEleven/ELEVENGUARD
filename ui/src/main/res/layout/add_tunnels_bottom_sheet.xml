@@ -38,6 +38,48 @@
         android:textSize="13sp" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/import_v2ray_clipboard"
+        style="@style/Widget.Material3.Button.TextButton.Icon"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/import_v2ray_clipboard"
+        android:textAlignment="viewStart"
+        android:textAllCaps="false"
+        android:textColor="@color/elev_text_primary"
+        android:textSize="14sp"
+        app:backgroundTint="@color/eleven_surface_raised"
+        app:cornerRadius="14dp"
+        app:icon="@drawable/ic_action_add_white"
+        app:iconPadding="16dp"
+        app:iconSize="24dp"
+        app:iconTint="@color/elev_blue" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/update_v2ray_subscriptions"
+        style="@style/Widget.Material3.Button.TextButton.Icon"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/update_v2ray_subscriptions"
+        android:textAlignment="viewStart"
+        android:textAllCaps="false"
+        android:textColor="@color/elev_text_primary"
+        android:textSize="14sp"
+        app:backgroundTint="@color/eleven_surface_raised"
+        app:cornerRadius="14dp"
+        app:icon="@drawable/ic_action_refresh"
+        app:iconPadding="16dp"
+        app:iconSize="24dp"
+        app:iconTint="@color/elev_blue" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/import_subscription"
         style="@style/Widget.Material3.Button.TextButton.Icon"
         android:layout_width="match_parent"
