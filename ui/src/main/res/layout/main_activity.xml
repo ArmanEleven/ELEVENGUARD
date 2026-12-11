@@ -11,6 +11,7 @@
     tools:context=".activity.MainActivity">
 
     <LinearLayout
+        android:id="@+id/main_header"
         android:layout_width="match_parent"
         android:layout_height="76dp"
         android:background="@color/elev_background"
