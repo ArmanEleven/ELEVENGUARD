@@ -35,6 +35,20 @@ object UserKnobs {
             it[MULTIPLE_TUNNELS] ?: false
         }
 
+    private val THEME_MODE = stringPreferencesKey("eleven_theme_mode")
+    /** One of "system", "light", or "dark". */
+    val themeMode: Flow<String>
+        get() = Application.getPreferencesDataStore().data.map {
+            it[THEME_MODE] ?: "dark"
+        }
+
+    suspend fun setThemeMode(mode: String) {
+        val normalized = mode.takeIf { it in setOf("system", "light", "dark") } ?: "dark"
+        Application.getPreferencesDataStore().edit {
+            it[THEME_MODE] = normalized
+        }
+    }
+
     private val DARK_THEME = booleanPreferencesKey("dark_theme")
     val darkTheme: Flow<Boolean>
         get() = Application.getPreferencesDataStore().data.map {
