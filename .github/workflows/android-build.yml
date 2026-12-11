@@ -48,8 +48,30 @@ jobs:
           export PATH="$PATH:$(go env GOPATH)/bin"
           go install golang.org/x/mobile/cmd/gomobile@latest
           gomobile init
-          go mod tidy
-          gomobile bind -v -androidapi 24 -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
+
+          # The public Go checksum database can occasionally return transient
+          # HTTP/2 stream errors. Retry dependency verification without
+          # disabling checksum validation.
+          retry() {
+            local attempts="$1"
+            local delay=15
+            shift
+            for ((attempt = 1; attempt <= attempts; attempt++)); do
+              if "$@"; then
+                return 0
+              fi
+              if (( attempt == attempts )); then
+                echo "Command failed after ${attempts} attempts: $*" >&2
+                return 1
+              fi
+              echo "Attempt ${attempt}/${attempts} failed; retrying in ${delay}s..." >&2
+              sleep "${delay}"
+              delay=$((delay * 2))
+            done
+          }
+
+          retry 3 go mod tidy
+          retry 2 gomobile bind -v -androidapi 24 -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
           mkdir -p "$GITHUB_WORKSPACE/ui/libs" "$GITHUB_WORKSPACE/ui/src/main/assets/xray" "$GITHUB_WORKSPACE/ui/src/main/assets/licenses"
           cp -v libv2ray.aar "$GITHUB_WORKSPACE/ui/libs/libv2ray.aar"
           cp -v assets/*.dat "$GITHUB_WORKSPACE/ui/src/main/assets/xray/"
