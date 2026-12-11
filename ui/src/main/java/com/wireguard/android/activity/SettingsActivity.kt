@@ -63,7 +63,7 @@ class SettingsActivity : AppCompatActivity() {
             addPreferencesFromResource(R.xml.preferences)
 
             val appearance = ListPreference(requireContext()).apply {
-                key = "eleven_theme_mode"
+                setKey("eleven_theme_mode")
                 title = "Appearance"
                 entries = arrayOf("Follow system", "Light", "Dark")
                 entryValues = arrayOf("system", "light", "dark")
