@@ -132,6 +132,7 @@
             android:tag="LIST" />
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/main_bottom_navigation"
+            android:layout_gravity="bottom"
             android:layout_width="match_parent"
             android:layout_height="68dp"
             android:layout_marginStart="12dp"
