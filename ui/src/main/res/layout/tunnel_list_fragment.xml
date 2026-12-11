@@ -120,8 +120,7 @@
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/xray_profile_list"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:maxHeight="176dp"
+                    android:layout_height="176dp"
                     android:clipToPadding="false"
                     android:nestedScrollingEnabled="true"
                     android:paddingStart="12dp"
