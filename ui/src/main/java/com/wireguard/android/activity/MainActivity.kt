@@ -97,6 +97,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
     private fun showMainTab(tabId: Int) {
         if (selectedMainTab == tabId &&
+            supportFragmentManager.backStackEntryCount == 0 &&
             supportFragmentManager.findFragmentById(R.id.list_detail_container) != null
         ) {
             updateHeaderForTab(tabId)
