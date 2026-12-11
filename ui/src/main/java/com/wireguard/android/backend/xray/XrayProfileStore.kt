@@ -73,11 +73,23 @@ object XrayProfileStore {
 
     @Synchronized
     fun saveSubscription(name: String, url: String, profiles: List<XrayProfile>): Subscription {
+        val id = XrayProfile.stableId(url)
+        val existingSubscriptions = getSubscriptions()
+        val previous = existingSubscriptions.firstOrNull { it.id == id }
+        val stillUsedByOtherSubscriptions = existingSubscriptions
+            .filterNot { it.id == id }
+            .flatMap { it.profileIds }
+            .toSet()
+        val newProfileIds = profiles.map { it.id }.toSet()
+        val obsoleteIds = previous?.profileIds.orEmpty()
+            .filter { it !in newProfileIds && it !in stillUsedByOtherSubscriptions }
+            .toSet()
+
         val currentProfiles = getProfiles().associateBy { it.id }.toMutableMap()
+        obsoleteIds.forEach(currentProfiles::remove)
         profiles.forEach { currentProfiles[it.id] = it }
         saveProfiles(currentProfiles.values.toList())
 
-        val id = XrayProfile.stableId(url)
         val subscription = Subscription(
             id = id,
             name = name.ifBlank { "Subscription" },
@@ -85,7 +97,7 @@ object XrayProfileStore {
             profileIds = profiles.map { it.id },
             updatedAt = System.currentTimeMillis()
         )
-        val all = getSubscriptions().filterNot { it.id == id } + subscription
+        val all = existingSubscriptions.filterNot { it.id == id } + subscription
         saveSubscriptions(all)
         return subscription
     }
