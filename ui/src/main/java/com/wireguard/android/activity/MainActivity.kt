@@ -15,9 +15,13 @@ import androidx.appcompat.app.ActionBar
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
+import androidx.fragment.app.Fragment
+import android.widget.TextView
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.wireguard.android.R
 import com.wireguard.android.fragment.TunnelDetailFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
+import com.wireguard.android.fragment.SubscriptionsFragment
 import com.wireguard.android.model.ObservableTunnel
 
 /**
@@ -29,6 +33,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private var actionBar: ActionBar? = null
     private var isTwoPaneLayout = false
     private var backPressedCallback: OnBackPressedCallback? = null
+    private var selectedMainTab: Int = R.id.nav_home
 
     private fun handleBackPressed() {
         val backStackEntries = supportFragmentManager.backStackEntryCount
@@ -63,12 +68,78 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         supportFragmentManager.addOnBackStackChangedListener(this)
         backPressedCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
         onBackStackChanged()
+
+        val bottomNavigation = findViewById<BottomNavigationView>(R.id.main_bottom_navigation)
+        selectedMainTab = savedInstanceState?.getInt(SELECTED_MAIN_TAB, R.id.nav_home) ?: R.id.nav_home
+        updateHeaderForTab(selectedMainTab)
+        if (savedInstanceState == null) {
+            showMainTab(selectedMainTab)
+        } else {
+            bottomNavigation.menu.findItem(selectedMainTab)?.isChecked = true
+        }
+        bottomNavigation.setOnItemSelectedListener { item ->
+            showMainTab(item.itemId)
+            true
+        }
+
         findViewById<View>(R.id.header_add_button).setOnClickListener {
-            findViewById<View?>(R.id.create_fab)?.performClick()
+            when (selectedMainTab) {
+                R.id.nav_subscriptions -> {
+                    (supportFragmentManager.findFragmentById(R.id.list_detail_container) as? SubscriptionsFragment)
+                        ?.addSubscription()
+                }
+                R.id.nav_home, R.id.nav_servers -> {
+                    findViewById<View?>(R.id.create_fab)?.performClick()
+                }
+            }
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+    private fun showMainTab(tabId: Int) {
+        if (selectedMainTab == tabId &&
+            supportFragmentManager.findFragmentById(R.id.list_detail_container) != null
+        ) {
+            updateHeaderForTab(tabId)
+            return
+        }
+
+        selectedMainTab = tabId
+        // A detail/editor back stack belongs to the previous tab and must not cover the new one.
+        supportFragmentManager.popBackStackImmediate(
+            0,
+            FragmentManager.POP_BACK_STACK_INCLUSIVE
+        )
+
+        val fragment: Fragment = when (tabId) {
+            R.id.nav_servers -> TunnelListFragment.newInstance(serversOnly = true)
+            R.id.nav_subscriptions -> SubscriptionsFragment()
+            R.id.nav_settings -> SettingsActivity.SettingsFragment()
+            else -> TunnelListFragment.newInstance(serversOnly = false)
+        }
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.list_detail_container, fragment)
+        }
+        updateHeaderForTab(tabId)
+    }
+
+    private fun updateHeaderForTab(tabId: Int) {
+        val title = findViewById<TextView>(R.id.header_section_title)
+        val add = findViewById<TextView>(R.id.header_add_button)
+        title.text = when (tabId) {
+            R.id.nav_servers -> "SERVERS"
+            R.id.nav_subscriptions -> "SUBSCRIPTIONS"
+            R.id.nav_settings -> "SETTINGS"
+            else -> "CONNECTIONS"
+        }
+        add.visibility = if (tabId == R.id.nav_settings) View.GONE else View.VISIBLE
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(SELECTED_MAIN_TAB, selectedMainTab)
+        super.onSaveInstanceState(outState)
+    }
+        override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main_activity, menu)
         return true
     }
@@ -98,6 +169,10 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    companion object {
+        private const val SELECTED_MAIN_TAB = "selected_main_tab"
     }
 
     override fun onSelectedTunnelChanged(
