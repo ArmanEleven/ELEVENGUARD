@@ -23,11 +23,36 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.27"
+
       - name: Install Android build components
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "ndk;29.0.14206865" "cmake;3.22.1"
+
+      - name: Build Xray core Android library
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/2dust/AndroidLibXrayLite.git /tmp/AndroidLibXrayLite
+          git -C /tmp/AndroidLibXrayLite checkout 2588aa7d8eb8879a05ba98f263d13faf4facdaf1
+          cd /tmp/AndroidLibXrayLite
+          mkdir -p assets data
+          bash gen_assets.sh download
+          cp -v data/*.dat assets/
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          gomobile init
+          go mod tidy
+          gomobile bind -v -androidapi 24 -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
+          mkdir -p "$GITHUB_WORKSPACE/ui/libs" "$GITHUB_WORKSPACE/ui/src/main/assets/xray"
+          cp -v libv2ray.aar "$GITHUB_WORKSPACE/ui/libs/libv2ray.aar"
+          cp -v assets/*.dat "$GITHUB_WORKSPACE/ui/src/main/assets/xray/"
 
       - name: Build debug APK
         run: ./gradlew --no-daemon :ui:assembleDebug
