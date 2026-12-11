@@ -27,6 +27,9 @@ class XrayProfileAdapter(
         notifyDataSetChanged()
     }
 
+private fun android.content.Context.dp(value: Int): Int =
+    (value * resources.displayMetrics.density + 0.5f).toInt()
+
     override fun getItemCount(): Int = profiles.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProfileViewHolder {
@@ -34,17 +37,17 @@ class XrayProfileAdapter(
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(11), dp(12), dp(11))
+            setPadding(context.dp(12), context.dp(11), context.dp(12), context.dp(11))
             background = GradientDrawable().apply {
                 setColor(Color.rgb(22, 22, 22))
-                setStroke(dp(1), Color.rgb(48, 48, 48))
-                cornerRadius = dp(13).toFloat()
+                setStroke(context.dp(1), Color.rgb(48, 48, 48))
+                cornerRadius = context.dp(13).toFloat()
             }
             layoutParams = RecyclerView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply {
-                setMargins(dp(4), dp(4), dp(4), dp(4))
+                setMargins(context.dp(4), context.dp(4), context.dp(4), context.dp(4))
             }
         }
         val protocol = TextView(context).apply {
@@ -52,16 +55,16 @@ class XrayProfileAdapter(
             textSize = 9f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setPadding(dp(7), dp(7), dp(7), dp(7))
+            setPadding(context.dp(7), context.dp(7), context.dp(7), context.dp(7))
             background = GradientDrawable().apply {
                 setColor(Color.rgb(22, 119, 255))
-                cornerRadius = dp(7).toFloat()
+                cornerRadius = context.dp(7).toFloat()
             }
-            minWidth = dp(48)
+            minWidth = context.dp(48)
         }
         val textColumn = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), 0, 0, 0)
+            setPadding(context.dp(12), 0, 0, 0)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         val name = TextView(context).apply {
@@ -76,11 +79,11 @@ class XrayProfileAdapter(
             textSize = 11f
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
-            setPadding(0, dp(4), 0, 0)
+            setPadding(0, context.dp(4), 0, 0)
         }
         textColumn.addView(name)
         textColumn.addView(endpoint)
-        root.addView(protocol, LinearLayout.LayoutParams(dp(52), dp(38)))
+        root.addView(protocol, LinearLayout.LayoutParams(context.dp(52), context.dp(38)))
         root.addView(textColumn)
         return ProfileViewHolder(root, protocol, name, endpoint)
     }
@@ -104,6 +107,4 @@ class XrayProfileAdapter(
         val endpoint: TextView
     ) : RecyclerView.ViewHolder(itemView)
 
-    private fun View.dp(value: Int): Int =
-        (value * resources.displayMetrics.density + 0.5f).toInt()
 }
