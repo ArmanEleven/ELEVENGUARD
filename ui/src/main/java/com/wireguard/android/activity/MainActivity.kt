@@ -11,28 +11,31 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
-import androidx.appcompat.app.ActionBar
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.wireguard.android.R
+import com.wireguard.android.fragment.HomeFragment
 import com.wireguard.android.fragment.TunnelDetailFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
+import com.wireguard.android.fragment.TunnelListFragment
 import com.wireguard.android.model.ObservableTunnel
 
 /**
- * CRUD interface for WireGuard tunnels. This activity serves as the main entry point to the
- * WireGuard application, and contains several fragments for listing, viewing details of, and
- * editing the configuration and interface state of WireGuard tunnels.
+ * Main navigation host for the ELEVENGUARD app.
+ *
+ * The connection overview and profile library are separate destinations, while the
+ * existing tunnel detail/editor flow remains hosted by this activity.
  */
 class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener {
-    private var actionBar: ActionBar? = null
+    private var actionBar: androidx.appcompat.app.ActionBar? = null
     private var isTwoPaneLayout = false
     private var backPressedCallback: OnBackPressedCallback? = null
+    private var currentTopLevelId = R.id.nav_home
 
     private fun handleBackPressed() {
         val backStackEntries = supportFragmentManager.backStackEntryCount
-        // If the two-pane layout does not have an editor open, going back should exit the app.
         if (isTwoPaneLayout && backStackEntries <= 1) {
             finish()
             return
@@ -41,7 +44,6 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         if (backStackEntries >= 1)
             supportFragmentManager.popBackStack()
 
-        // Deselect the current tunnel on navigating back from the detail pane to the one-pane list.
         if (backStackEntries == 1)
             selectedTunnel = null
     }
@@ -49,8 +51,11 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     override fun onBackStackChanged() {
         val backStackEntries = supportFragmentManager.backStackEntryCount
         backPressedCallback?.isEnabled = backStackEntries >= 1
+
+        val bottomNavigation = findViewById<BottomNavigationView?>(R.id.main_bottom_nav)
+        bottomNavigation?.visibility = if (backStackEntries > 0) View.GONE else View.VISIBLE
+
         if (actionBar == null) return
-        // Do not show the home menu when the two-pane layout is at the detail view (see above).
         val minBackStackEntries = if (isTwoPaneLayout) 2 else 1
         actionBar!!.setDisplayHomeAsUpEnabled(backStackEntries >= minBackStackEntries)
     }
@@ -58,14 +63,83 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.main_activity)
+
         actionBar = supportActionBar
+        actionBar?.hide()
         isTwoPaneLayout = findViewById<View?>(R.id.master_detail_wrapper) != null
         supportFragmentManager.addOnBackStackChangedListener(this)
         backPressedCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
-        onBackStackChanged()
-        findViewById<View>(R.id.header_add_button).setOnClickListener {
-            findViewById<View?>(R.id.create_fab)?.performClick()
+
+        val bottomNavigation = findViewById<BottomNavigationView?>(R.id.main_bottom_nav)
+        currentTopLevelId = savedInstanceState?.getInt(KEY_DESTINATION, R.id.nav_home) ?: R.id.nav_home
+        bottomNavigation?.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home, R.id.nav_configs -> {
+                    showRootDestination(item.itemId)
+                    true
+                }
+                R.id.nav_settings -> {
+                    bottomNavigation.selectedItemId = currentTopLevelId
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                    false
+                }
+                else -> false
+            }
         }
+
+        findViewById<View?>(R.id.header_add_button)?.setOnClickListener {
+            if (currentTopLevelId == R.id.nav_configs) {
+                findViewById<View?>(R.id.create_fab)?.performClick()
+            } else {
+                showConfigs()
+            }
+        }
+
+        if (savedInstanceState == null) {
+            showRootDestination(R.id.nav_home)
+        } else {
+            bottomNavigation?.selectedItemId = currentTopLevelId
+        }
+        onBackStackChanged()
+    }
+
+    private fun showRootDestination(destinationId: Int) {
+        val fragment = when (destinationId) {
+            R.id.nav_configs -> TunnelListFragment()
+            else -> HomeFragment()
+        }
+        currentTopLevelId = destinationId
+
+        if (selectedTunnel != null)
+            selectedTunnel = null
+
+        supportFragmentManager.popBackStackImmediate(
+            0,
+            FragmentManager.POP_BACK_STACK_INCLUSIVE
+        )
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.list_detail_container, fragment, if (destinationId == R.id.nav_configs) TAG_CONFIGS else TAG_HOME)
+        }
+        onBackStackChanged()
+    }
+
+    fun showConfigs() {
+        val bottomNavigation = findViewById<BottomNavigationView?>(R.id.main_bottom_nav)
+        if (bottomNavigation != null) {
+            if (bottomNavigation.selectedItemId != R.id.nav_configs) {
+                bottomNavigation.selectedItemId = R.id.nav_configs
+            } else if (currentTopLevelId != R.id.nav_configs) {
+                showRootDestination(R.id.nav_configs)
+            }
+        } else {
+            showRootDestination(R.id.nav_configs)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_DESTINATION, currentTopLevelId)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -76,26 +150,25 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                // The back arrow in the action bar should act the same as the back button.
                 onBackPressedDispatcher.onBackPressed()
                 true
             }
-
             R.id.menu_action_edit -> {
                 supportFragmentManager.commit {
-                    replace(if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container, TunnelEditorFragment())
+                    replace(
+                        if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container,
+                        TunnelEditorFragment()
+                    )
                     setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                     addToBackStack(null)
                 }
                 true
             }
-            // This menu item is handled by the editor fragment.
             R.id.menu_action_save -> false
             R.id.menu_settings -> {
                 startActivity(Intent(this, SettingsActivity::class.java))
                 true
             }
-
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -105,28 +178,34 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         newTunnel: ObservableTunnel?
     ): Boolean {
         val fragmentManager = supportFragmentManager
-        if (fragmentManager.isStateSaved) {
-            return false
-        }
+        if (fragmentManager.isStateSaved) return false
 
         val backStackEntries = fragmentManager.backStackEntryCount
         if (newTunnel == null) {
-            // Clear everything off the back stack (all editors and detail fragments).
-            fragmentManager.popBackStackImmediate(0, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+            fragmentManager.popBackStackImmediate(
+                0,
+                FragmentManager.POP_BACK_STACK_INCLUSIVE
+            )
             return true
         }
         if (backStackEntries == 2) {
-            // Pop the editor off the back stack to reveal the detail fragment. Use the immediate
-            // method to avoid the editor picking up the new tunnel while it is still visible.
             fragmentManager.popBackStackImmediate()
         } else if (backStackEntries == 0) {
-            // Create and show a new detail fragment.
             fragmentManager.commit {
-                add(if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container, TunnelDetailFragment())
+                add(
+                    if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container,
+                    TunnelDetailFragment()
+                )
                 setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                 addToBackStack(null)
             }
         }
         return true
+    }
+
+    companion object {
+        private const val KEY_DESTINATION = "main_destination"
+        private const val TAG_HOME = "ELEVENGUARD_HOME"
+        private const val TAG_CONFIGS = "ELEVENGUARD_CONFIGS"
     }
 }
