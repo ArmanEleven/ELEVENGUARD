@@ -79,7 +79,6 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
                     true
                 }
                 R.id.nav_settings -> {
-                    bottomNavigation.selectedItemId = currentTopLevelId
                     startActivity(Intent(this, SettingsActivity::class.java))
                     false
                 }
@@ -98,7 +97,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         if (savedInstanceState == null) {
             showRootDestination(R.id.nav_home)
         } else {
-            bottomNavigation?.selectedItemId = currentTopLevelId
+            bottomNavigation?.menu?.findItem(currentTopLevelId)?.isChecked = true
         }
         onBackStackChanged()
     }
