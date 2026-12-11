@@ -272,4 +272,43 @@ Thanks again for your contribution.</string>
     <string name="biometric_prompt_private_key_title">Authenticate to view private key</string>
     <string name="biometric_auth_error">Authentication failure</string>
     <string name="biometric_auth_error_reason">Authentication failure: %s</string>
+
+    <string name="header_subtitle">PRIVATE NETWORK CLIENT</string>
+    <string name="add_profile">Add</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_profiles">Configs</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="home_eyebrow">YOUR CONNECTION</string>
+    <string name="home_title">A connection, on your terms.</string>
+    <string name="home_subtitle">Your secure connections, in one place.</string>
+    <string name="home_connection_label">CONNECTION STATUS</string>
+    <string name="connection_connected">CONNECTED</string>
+    <string name="connection_disconnected">DISCONNECTED</string>
+    <string name="connection_no_profile">NO PROFILE</string>
+    <string name="home_no_profile_title">No profile selected</string>
+    <string name="home_no_profile_body">Add a WireGuard profile to get started.</string>
+    <string name="home_wireguard_profile">WIREGUARD  •  SAVED PROFILE</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="home_connection_note">Status is read directly from the active WireGuard tunnel.</string>
+    <string name="home_profiles_label">SAVED PROFILES</string>
+    <string name="home_engine_label">ACTIVE ENGINE</string>
+    <string name="home_engine_value">WireGuard</string>
+    <string name="manage_profiles">Manage configurations</string>
+    <string name="home_footer">ELEVENGUARD  /  PRIVATE NETWORK</string>
+
+    <string name="profiles_eyebrow">PROFILE LIBRARY</string>
+    <string name="profiles_title">Configurations</string>
+    <string name="profiles_subtitle">Keep your connection profiles organized.</string>
+    <string name="saved_profiles">SAVED PROFILES</string>
+    <string name="profiles_empty_title">Your library is empty</string>
+    <string name="profiles_empty_body">Add a WireGuard profile using a file, QR code or subscription link.</string>
+    <string name="wireguard_profile">WireGuard profile</string>
+    <string name="connection_active_short">WIREGUARD  •  CONNECTED</string>
+    <string name="profile_ready_short">WIREGUARD  •  READY</string>
+
+    <string name="add_sheet_title">Add a configuration</string>
+    <string name="add_sheet_subtitle">Choose how you want to add a profile.</string>
+    <string name="add_sheet_footer">Profiles are imported and validated on this device.</string>
 </resources>
