@@ -52,12 +52,23 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         val backStackEntries = supportFragmentManager.backStackEntryCount
         backPressedCallback?.isEnabled = backStackEntries >= 1
 
-        val bottomNavigation = findViewById<BottomNavigationView?>(R.id.main_bottom_nav)
-        bottomNavigation?.visibility = if (backStackEntries > 0) View.GONE else View.VISIBLE
+        val hasNestedScreen = backStackEntries > 0
+        findViewById<View?>(R.id.main_header)?.visibility =
+            if (hasNestedScreen) View.GONE else View.VISIBLE
 
-        if (actionBar == null) return
-        val minBackStackEntries = if (isTwoPaneLayout) 2 else 1
-        actionBar!!.setDisplayHomeAsUpEnabled(backStackEntries >= minBackStackEntries)
+        val bottomNavigation = findViewById<BottomNavigationView?>(R.id.main_bottom_nav)
+        bottomNavigation?.visibility =
+            if (hasNestedScreen) View.GONE else View.VISIBLE
+
+        actionBar?.let { bar ->
+            if (hasNestedScreen) {
+                bar.show()
+                bar.setDisplayHomeAsUpEnabled(true)
+            } else {
+                bar.hide()
+                bar.setDisplayHomeAsUpEnabled(false)
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
