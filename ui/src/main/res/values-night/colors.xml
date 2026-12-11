@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="eleven_accent">#8ED8FF</color>
+    <color name="eleven_surface">#0D2130</color>
+    <color name="eleven_surface_raised">#173449</color>
+    <color name="eleven_stroke">#3A6279</color>
+    <color name="elev_background">#07121D</color>
+    <color name="elev_red">#8ED8FF</color>
+    <color name="elev_text_primary">#F1FAFF</color>
+    <color name="elev_text_muted">#9FB9CA</color>
+    <color name="eleven_glass">#B3153850</color>
+    <color name="eleven_glass_highlight">#35DDF5FF</color>
+</resources>
