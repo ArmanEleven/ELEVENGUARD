@@ -4,7 +4,6 @@
  */
 package com.wireguard.android.util
 
-import android.content.Context
 import com.wireguard.android.Application
 import com.wireguard.config.Config
 import kotlinx.coroutines.Dispatchers
