@@ -61,6 +61,7 @@ android {
 
 dependencies {
     implementation(project(":tunnel"))
+    implementation(files("libs/libv2ray.aar"))
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)
