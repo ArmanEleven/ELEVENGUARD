@@ -51,8 +51,8 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/view_details"
             android:padding="11dp"
-            app:srcCompat="@drawable/ic_action_open"
-            app:tint="@color/elev_blue" />
+            android:src="@drawable/ic_action_open"
+            android:tint="@color/elev_blue" />
 
         <LinearLayout
             android:layout_width="match_parent"
