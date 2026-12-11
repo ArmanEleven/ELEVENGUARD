@@ -50,9 +50,10 @@ jobs:
           gomobile init
           go mod tidy
           gomobile bind -v -androidapi 24 -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
-          mkdir -p "$GITHUB_WORKSPACE/ui/libs" "$GITHUB_WORKSPACE/ui/src/main/assets/xray"
+          mkdir -p "$GITHUB_WORKSPACE/ui/libs" "$GITHUB_WORKSPACE/ui/src/main/assets/xray" "$GITHUB_WORKSPACE/ui/src/main/assets/licenses"
           cp -v libv2ray.aar "$GITHUB_WORKSPACE/ui/libs/libv2ray.aar"
           cp -v assets/*.dat "$GITHUB_WORKSPACE/ui/src/main/assets/xray/"
+          cp -v LICENSE "$GITHUB_WORKSPACE/ui/src/main/assets/licenses/AndroidLibXrayLite-LICENSE.txt"
 
       - name: Build debug APK
         run: ./gradlew --no-daemon :ui:assembleDebug
