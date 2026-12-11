@@ -60,6 +60,14 @@ class AddTunnelsSheet : BottomSheetDialogFragment() {
                     dismiss()
                     onRequestImportSubscription()
                 }
+                dialog.findViewById<View>(R.id.import_v2ray_clipboard)?.setOnClickListener {
+                    dismiss()
+                    onRequestImportV2RayClipboard()
+                }
+                dialog.findViewById<View>(R.id.update_v2ray_subscriptions)?.setOnClickListener {
+                    dismiss()
+                    onRequestUpdateV2RaySubscriptions()
+                }
                 dialog.findViewById<View>(R.id.create_empty)?.setOnClickListener {
                     dismiss()
                     onRequestCreateConfig()
@@ -85,6 +93,14 @@ class AddTunnelsSheet : BottomSheetDialogFragment() {
         behavior?.removeBottomSheetCallback(bottomSheetCallback)
     }
 
+    private fun onRequestImportV2RayClipboard() {
+        setFragmentResult(REQUEST_KEY_NEW_TUNNEL, Bundle().apply { putString(REQUEST_METHOD, REQUEST_V2RAY_CLIPBOARD) })
+    }
+
+    private fun onRequestUpdateV2RaySubscriptions() {
+        setFragmentResult(REQUEST_KEY_NEW_TUNNEL, Bundle().apply { putString(REQUEST_METHOD, REQUEST_V2RAY_UPDATE_ALL) })
+    }
+
     private fun onRequestCreateConfig() {
         setFragmentResult(REQUEST_KEY_NEW_TUNNEL, Bundle().apply { putString(REQUEST_METHOD, REQUEST_CREATE) })
     }
@@ -108,5 +124,7 @@ class AddTunnelsSheet : BottomSheetDialogFragment() {
         const val REQUEST_IMPORT = "request_import"
         const val REQUEST_SCAN = "request_scan"
         const val REQUEST_SUBSCRIPTION = "request_subscription"
+        const val REQUEST_V2RAY_CLIPBOARD = "request_v2ray_clipboard"
+        const val REQUEST_V2RAY_UPDATE_ALL = "request_v2ray_update_all"
     }
 }
