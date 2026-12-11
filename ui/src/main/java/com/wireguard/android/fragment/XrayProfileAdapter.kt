@@ -27,8 +27,6 @@ class XrayProfileAdapter(
         notifyDataSetChanged()
     }
 
-private fun android.content.Context.dp(value: Int): Int =
-    (value * resources.displayMetrics.density + 0.5f).toInt()
 
     override fun getItemCount(): Int = profiles.size
 
@@ -108,3 +106,6 @@ private fun android.content.Context.dp(value: Int): Int =
     ) : RecyclerView.ViewHolder(itemView)
 
 }
+
+private fun android.content.Context.dp(value: Int): Int =
+    (value * resources.displayMetrics.density + 0.5f).toInt()
