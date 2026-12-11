@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Base class for fragments that need to know the currently-selected tunnel. Only does anything when
- * attached to a `BaseActivity`.
+ * attached to a BaseActivity.
  */
 abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
     private var pendingTunnel: ObservableTunnel? = null
@@ -64,11 +64,19 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
             is TunnelListItemBinding -> binding.item
             else -> return
         } ?: return
-        val activity = activity ?: return
-        activity.lifecycleScope.launch {
+        setTunnelStateForTunnel(tunnel, view, checked)
+    }
+
+    /**
+     * Shared connection path for list rows, detail screens, and the home connection control.
+     * This keeps Android's VPN permission prompt in the flow for userspace WireGuard.
+     */
+    fun setTunnelStateForTunnel(tunnel: ObservableTunnel, sourceView: View, checked: Boolean) {
+        val hostActivity = activity ?: return
+        hostActivity.lifecycleScope.launch {
             if (Application.getBackend() is GoBackend) {
                 try {
-                    val intent = GoBackend.VpnService.prepare(activity)
+                    val intent = GoBackend.VpnService.prepare(hostActivity)
                     if (intent != null) {
                         pendingTunnel = tunnel
                         pendingTunnelUp = checked
@@ -76,10 +84,8 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
                         return@launch
                     }
                 } catch (e: Throwable) {
-                    val message = activity.getString(R.string.error_prepare, ErrorMessages[e])
-                    Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-                        .setAnchorView(view.findViewById(R.id.create_fab))
-                        .show()
+                    val message = hostActivity.getString(R.string.error_prepare, ErrorMessages[e])
+                    Snackbar.make(sourceView, message, Snackbar.LENGTH_LONG).show()
                     Log.e(TAG, message, e)
                 }
             }
@@ -88,21 +94,19 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
     }
 
     private fun setTunnelStateWithPermissionsResult(tunnel: ObservableTunnel, checked: Boolean) {
-        val activity = activity ?: return
-        activity.lifecycleScope.launch {
+        val hostActivity = activity ?: return
+        hostActivity.lifecycleScope.launch {
             try {
                 tunnel.setStateAsync(Tunnel.State.of(checked))
             } catch (e: Throwable) {
                 val error = ErrorMessages[e]
                 val messageResId = if (checked) R.string.error_up else R.string.error_down
-                val message = activity.getString(messageResId, error)
-                val view = view
-                if (view != null)
-                    Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-                        .setAnchorView(view.findViewById(R.id.create_fab))
-                        .show()
+                val message = hostActivity.getString(messageResId, error)
+                val fragmentView = view
+                if (fragmentView != null)
+                    Snackbar.make(fragmentView, message, Snackbar.LENGTH_LONG).show()
                 else
-                    Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+                    Toast.makeText(hostActivity, message, Toast.LENGTH_LONG).show()
                 Log.e(TAG, message, e)
             }
         }
