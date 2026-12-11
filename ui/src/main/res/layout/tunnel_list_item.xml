@@ -6,51 +6,43 @@
     <data>
         <import type="com.wireguard.android.model.ObservableTunnel" />
         <import type="com.wireguard.android.backend.Tunnel.State" />
-        <variable name="collection" type="com.wireguard.android.databinding.ObservableKeyedArrayList&lt;String, ObservableTunnel&gt;" />
+        <variable
+            name="collection"
+            type="com.wireguard.android.databinding.ObservableKeyedArrayList&lt;String, ObservableTunnel&gt;" />
         <variable name="key" type="String" />
         <variable name="item" type="com.wireguard.android.model.ObservableTunnel" />
-        <variable name="fragment" type="com.wireguard.android.fragment.TunnelListFragment" />
+        <variable
+            name="fragment"
+            type="com.wireguard.android.fragment.TunnelListFragment" />
     </data>
 
     <com.wireguard.android.widget.MultiselectableRelativeLayout
         android:id="@+id/tunnel_list_item"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
+        android:layout_marginStart="6dp"
         android:layout_marginTop="5dp"
+        android:layout_marginEnd="6dp"
         android:layout_marginBottom="5dp"
         android:background="@drawable/bg_eleven_list_item"
         android:descendantFocusability="beforeDescendants"
         android:focusable="true"
         android:nextFocusRight="@+id/tunnel_switch"
-        android:paddingHorizontal="15dp"
-        android:paddingVertical="13dp">
+        android:paddingStart="14dp"
+        android:paddingTop="13dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="13dp">
 
         <ImageView
             android:id="@+id/tunnel_protocol_sticker"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
-            android:contentDescription="@string/app_name"
+            android:background="@drawable/bg_node_icon"
+            android:contentDescription="@string/wireguard_profile"
+            android:padding="9dp"
             android:src="@drawable/ic_eleven_node_sticker" />
-
-        <TextView
-            android:id="@+id/tunnel_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_toEndOf="@id/tunnel_protocol_sticker"
-            android:layout_marginStart="12dp"
-            android:layout_centerVertical="true"
-            android:layout_toStartOf="@id/tunnel_switch"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@{key}"
-            android:textColor="@color/elev_text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            tools:text="@sample/interface_names.json/names/names/name" />
 
         <com.wireguard.android.widget.ToggleSwitch
             android:id="@+id/tunnel_switch"
@@ -62,5 +54,40 @@
             app:checked="@{item.state == State.UP}"
             app:onBeforeCheckedChanged="@{fragment::setTunnelState}"
             tools:checked="@sample/interface_names.json/names/checked/checked" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="13dp"
+            android:layout_marginEnd="12dp"
+            android:layout_toEndOf="@id/tunnel_protocol_sticker"
+            android:layout_toStartOf="@id/tunnel_switch"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tunnel_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@{key}"
+                android:textColor="@color/elev_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="Germany — Frankfurt 01" />
+
+            <TextView
+                android:id="@+id/tunnel_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:letterSpacing="0.06"
+                android:text="@{item.state == State.UP ? @string/connection_active_short : @string/profile_ready_short}"
+                android:textColor="@{item.state == State.UP ? @color/elev_red : @color/elev_text_muted}"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="WIREGUARD  •  READY" />
+        </LinearLayout>
     </com.wireguard.android.widget.MultiselectableRelativeLayout>
 </layout>
