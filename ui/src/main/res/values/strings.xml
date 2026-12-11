@@ -98,6 +98,13 @@
     <string name="create_downloads_file_error">Cannot create file in downloads directory</string>
     <string name="create_empty">Create from scratch</string>
     <string name="create_from_file">Import from file or archive</string>
+    <string name="import_v2ray_clipboard">Import V2Ray links from clipboard</string>
+    <string name="update_v2ray_subscriptions">Update all V2Ray subscriptions</string>
+    <string name="v2ray_subscription_name_hint">Subscription name</string>
+    <string name="v2ray_subscription_url_hint">https://…</string>
+    <string name="v2ray_subscription_added">Added %1$d new servers (%2$d total).</string>
+    <string name="v2ray_clipboard_empty">Clipboard does not contain a supported V2Ray link.</string>
+    <string name="v2ray_subscriptions_updated">Updated %1$d subscriptions.</string>
     <string name="import_subscription">Import from subscription URL</string>
     <string name="import_subscription_title">Import subscription</string>
     <string name="import_subscription_description">Paste the HTTPS subscription link. ELEVENGUARD will find and validate its .conf files.</string>
