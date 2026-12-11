@@ -25,7 +25,7 @@ object SubscriptionImporter {
 
     data class ImportResult(val imported: Int, val skipped: Int, val details: List<String>)
 
-    suspend fun importSubscription(context: Context, rawUrl: String): ImportResult = withContext(Dispatchers.IO) {
+    suspend fun importSubscription(rawUrl: String): ImportResult = withContext(Dispatchers.IO) {
         val subscriptionUri = URI(rawUrl.trim()).normalize()
         require(subscriptionUri.scheme.equals("https", ignoreCase = true)) {
             "لینک اشتراک باید با HTTPS شروع شود."
