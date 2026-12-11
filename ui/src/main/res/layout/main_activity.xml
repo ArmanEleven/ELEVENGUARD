@@ -112,7 +112,10 @@
                     android:gravity="center"
                     android:paddingStart="17dp"
                     android:paddingEnd="17dp"
-                    android:text="+  ADD"
+                    android:drawableStart="@drawable/ic_eg_plus"
+                    android:drawablePadding="7dp"
+                    android:drawableTint="#082235"
+                    android:text="ADD"
                     android:textColor="#082235"
                     android:textSize="11sp"
                     android:textStyle="bold" />
