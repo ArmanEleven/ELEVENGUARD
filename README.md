@@ -16,4 +16,4 @@ Its original source files, license notices, and attribution are retained. The up
 - A unified Android VPN service and connection manager
 - Import support for configuration links, files, clipboard, and subscriptions
 
-No protocol implementation is considered complete until it is integrated and tested.
+The Android build compiles and packages the LGPL-licensed AndroidLibXrayLite binding for Xray-core. The native controller bridge is in `ui/src/main/java/com/wireguard/android/backend/xray/XrayCoreBridge.kt`. The VPN service, profile conversion, and end-to-end connection flow are still under development and are not yet advertised as complete.
