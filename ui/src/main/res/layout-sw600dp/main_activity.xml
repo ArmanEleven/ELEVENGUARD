@@ -12,12 +12,12 @@
     tools:context=".activity.MainActivity">
 
     <LinearLayout
-        android:layout_width="760dp"
+        android:layout_width="match_parent"
         android:layout_height="82dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp">
+        android:paddingStart="40dp"
+        android:paddingEnd="40dp">
 
         <ImageView
             android:layout_width="40dp"
@@ -76,17 +76,20 @@
 
         <FrameLayout
             android:id="@+id/list_detail_container"
-            android:layout_width="760dp"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_gravity="center"
+            android:layout_marginStart="32dp"
+            android:layout_marginEnd="32dp"
             android:background="@color/elev_background" />
     </FrameLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/main_bottom_nav"
-        android:layout_width="640dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/eleven_surface"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
         app:itemIconTint="@color/nav_item_tint"
         app:itemTextColor="@color/nav_item_tint"
         app:labelVisibilityMode="labeled"
