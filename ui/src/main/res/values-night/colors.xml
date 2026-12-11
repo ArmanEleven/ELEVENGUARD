@@ -10,4 +10,7 @@
     <color name="elev_text_muted">#9FB9CA</color>
     <color name="eleven_glass">#B3153850</color>
     <color name="eleven_glass_highlight">#35DDF5FF</color>
+    <color name="eleven_accent_soft">#1F8ED8FF</color>
+    <color name="eleven_on_accent">#062033</color>
+    <color name="eleven_connected_track">#1F4B3C</color>
 </resources>
