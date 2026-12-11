@@ -4,6 +4,7 @@
  */
 package com.wireguard.android.fragment
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -14,6 +15,7 @@ import android.text.InputType
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.PopupMenu
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.Animation
@@ -27,11 +29,15 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.google.zxing.qrcode.QRCodeReader
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.wireguard.android.Application
+import com.wireguard.android.backend.xray.XrayProfile
+import com.wireguard.android.backend.xray.XrayProfileStore
 import com.wireguard.android.backend.xray.XraySubscriptionImporter
 import com.wireguard.android.R
 import com.wireguard.android.activity.TunnelCreatorActivity
@@ -58,6 +64,7 @@ class TunnelListFragment : BaseFragment() {
     private var actionMode: ActionMode? = null
     private var backPressedCallback: OnBackPressedCallback? = null
     private var binding: TunnelListFragmentBinding? = null
+    private var xrayProfileAdapter: XrayProfileAdapter? = null
     private val tunnelFileImportResultLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { data ->
         if (data == null) return@registerForActivityResult
         val activity = activity ?: return@registerForActivityResult
@@ -81,7 +88,10 @@ class TunnelListFragment : BaseFragment() {
                 if (text.isNotBlank()) {
                     activity.lifecycleScope.launch {
                         runCatching { XraySubscriptionImporter.importSingleLinks(text) }
-                            .onSuccess { showSnackbar(getString(R.string.v2ray_subscription_added, it.added, it.total)) }
+                            .onSuccess {
+                                renderXrayProfiles()
+                                showSnackbar(getString(R.string.v2ray_subscription_added, it.added, it.total))
+                            }
                             .onFailure { TunnelImporter.importTunnel(contentResolver, data) { showSnackbar(it) } }
                     }
                 } else {
@@ -121,6 +131,29 @@ class TunnelListFragment : BaseFragment() {
     ): View? {
         super.onCreateView(inflater, container, savedInstanceState)
         binding = TunnelListFragmentBinding.inflate(inflater, container, false)
+        val root = binding!!.root
+        root.findViewById<RecyclerView>(R.id.xray_profile_list)?.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            xrayProfileAdapter = XrayProfileAdapter(
+                onClick = { showXrayProfileActions(it) },
+                onLongClick = { showXrayProfileActions(it) }
+            )
+            adapter = xrayProfileAdapter
+        }
+        root.findViewById<View>(R.id.configs_overflow)?.setOnClickListener { anchor ->
+            PopupMenu(requireContext(), anchor).apply {
+                menu.add(0, 1, 0, R.string.update_v2ray_subscriptions).setOnMenuItemClickListener {
+                    updateAllV2RaySubscriptions()
+                    true
+                }
+                menu.add(0, 2, 1, R.string.import_v2ray_clipboard).setOnMenuItemClickListener {
+                    importV2RayFromClipboard()
+                    true
+                }
+                show()
+            }
+        }
+        renderXrayProfiles()
         val bottomSheet = AddTunnelsSheet()
         binding?.apply {
             createFab.setOnClickListener {
@@ -263,7 +296,8 @@ class TunnelListFragment : BaseFragment() {
                 lifecycleScope.launch {
                     try {
                         val result = XraySubscriptionImporter.addSubscription(subscriptionName, subscriptionUrl)
-                        showSnackbar(getString(R.string.v2ray_subscription_added, result.added, result.total))
+                        renderXrayProfiles()
+                showSnackbar(getString(R.string.v2ray_subscription_added, result.added, result.total))
                     } catch (xrayError: Exception) {
                         // Preserve support for existing WireGuard .conf subscription providers.
                         try {
@@ -303,10 +337,36 @@ class TunnelListFragment : BaseFragment() {
         }
     }
 
+    private fun renderXrayProfiles() {
+        val profiles = XrayProfileStore.getProfiles()
+        xrayProfileAdapter?.submitProfiles(profiles)
+        binding?.root?.findViewById<View>(R.id.xray_profiles_section)?.visibility =
+            if (profiles.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun showXrayProfileActions(profile: XrayProfile) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(profile.name)
+            .setMessage("${profile.protocol}\n${profile.server}:${profile.port}")
+            .setNeutralButton(R.string.v2ray_profile_copy) { _, _ ->
+                val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText(profile.name, profile.rawLink))
+                showSnackbar(getString(R.string.v2ray_profile_copied))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.v2ray_profile_remove) { _, _ ->
+                XrayProfileStore.removeProfile(profile.id)
+                renderXrayProfiles()
+                showSnackbar(getString(R.string.v2ray_profile_removed))
+            }
+            .show()
+    }
+
     private fun updateAllV2RaySubscriptions() {
         lifecycleScope.launch {
             try {
                 val results = XraySubscriptionImporter.updateAllSubscriptions()
+                renderXrayProfiles()
                 showSnackbar(getString(R.string.v2ray_subscriptions_updated, results.size))
             } catch (error: Exception) {
                 Log.e(TAG, "V2Ray subscription update failed", error)
