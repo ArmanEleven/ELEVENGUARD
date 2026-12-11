@@ -11,8 +11,6 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import kotlin.math.max
-import kotlin.math.min
 
 class SlideToConnectView @JvmOverloads constructor(
     context: Context,
