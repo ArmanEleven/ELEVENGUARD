@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+        <import type="android.view.View" />
         <import type="com.wireguard.android.model.ObservableTunnel" />
         <variable
             name="fragment"
@@ -20,51 +21,81 @@
         android:id="@+id/main_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/md_theme_dark_background"
+        android:background="@color/elev_background"
         android:clipChildren="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="22dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:letterSpacing="0.16"
+                android:text="@string/profiles_eyebrow"
+                android:textColor="@color/elev_red"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="7dp"
+                android:layout_marginEnd="20dp"
+                android:text="@string/profiles_title"
+                android:textColor="@color/elev_text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginBottom="20dp"
+                android:text="@string/profiles_subtitle"
+                android:textColor="@color/elev_text_muted"
+                android:textSize="13sp"
+                android:lineSpacingExtra="2dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="22dp"
-                android:paddingTop="18dp"
-                android:paddingEnd="22dp"
-                android:paddingBottom="14dp">
+                android:paddingStart="20dp"
+                android:paddingTop="13dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="13dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CONFIGURATIONS"
-                    android:textColor="@color/md_theme_dark_onSurface"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.12" />
-
-                <View
                     android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:letterSpacing="0.12"
+                    android:text="@string/saved_profiles"
+                    android:textColor="@color/elev_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="28dp"
                     android:background="@drawable/eleven_chip_background"
-                    android:paddingStart="10dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="5dp"
-                    android:text="WG  /  XRAY"
-                    android:textColor="@color/md_theme_dark_secondary"
-                    android:textSize="10sp"
+                    android:gravity="center"
+                    android:minWidth="34dp"
+                    android:paddingStart="9dp"
+                    android:paddingEnd="9dp"
+                    android:text="@{Integer.toString(tunnels.size())}"
+                    android:textColor="@color/elev_text_primary"
+                    android:textSize="11sp"
                     android:textStyle="bold"
-                    android:letterSpacing="0.08" />
+                    tools:text="4" />
             </LinearLayout>
 
             <View
@@ -88,11 +119,11 @@
                     android:paddingTop="12dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="96dp"
-                    android:visibility="@{tunnels.size() > 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
+                    android:visibility="@{tunnels.size() > 0 ? View.VISIBLE : View.GONE}"
                     app:configurationHandler="@{rowConfigurationHandler}"
                     app:items="@{tunnels}"
                     app:layout="@{@layout/tunnel_list_item}"
-                    tools:itemCount="12"
+                    tools:itemCount="5"
                     tools:listitem="@layout/tunnel_list_item" />
 
                 <LinearLayout
@@ -101,24 +132,37 @@
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:visibility="@{tunnels.size() == 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
+                    android:paddingStart="36dp"
+                    android:paddingEnd="36dp"
+                    android:visibility="@{tunnels.size() == 0 ? View.VISIBLE : View.GONE}"
                     tools:visibility="gone">
 
                     <ImageView
-                        android:layout_width="88dp"
-                        android:layout_height="88dp"
-                        android:layout_marginBottom="18dp"
+                        android:layout_width="78dp"
+                        android:layout_height="78dp"
+                        android:layout_marginBottom="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_eleven_mark"
-                        android:contentDescription="@null" />
+                        android:tint="@color/elev_red" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/tunnel_list_placeholder"
-                        android:textColor="@color/md_theme_dark_onSurfaceVariant"
+                        android:gravity="center"
+                        android:text="@string/profiles_empty_title"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:text="@string/profiles_empty_body"
+                        android:textColor="@color/elev_text_muted"
                         android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.14" />
+                        android:lineSpacingExtra="3dp" />
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>
@@ -129,9 +173,10 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="22dp"
+            android:contentDescription="@string/add_profile"
             android:nextFocusUp="@id/tunnel_list"
-            app:backgroundTint="@color/eleven_accent"
-            app:elevation="8dp"
+            app:backgroundTint="@color/elev_red"
+            app:elevation="6dp"
             app:srcCompat="@drawable/ic_action_add_white"
             app:tint="#FFFFFF" />
 
