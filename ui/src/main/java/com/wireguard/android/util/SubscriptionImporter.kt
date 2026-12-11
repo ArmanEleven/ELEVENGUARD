@@ -82,8 +82,7 @@ object SubscriptionImporter {
             if (!resolved.scheme.equals("https", ignoreCase = true)) continue
             if (!resolved.host.equals(base.host, ignoreCase = true) || effectivePort(resolved) != effectivePort(base)) continue
             if (!resolved.path.lowercase(Locale.ROOT).endsWith(".conf")) continue
-            val cleanUri = URI(resolved.scheme, null, resolved.host, resolved.port, resolved.path, resolved.query, null)
-            found.putIfAbsent(cleanUri.toString(), cleanUri to fileName(cleanUri))
+            found.putIfAbsent(resolved.toString(), resolved to fileName(resolved))
             if (found.size >= MAX_CONFIGS) break
         }
         return found.values.toList()
