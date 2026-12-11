@@ -2,8 +2,13 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <corners android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" />
-            <gradient android:angle="135" android:startColor="#211014" android:centerColor="#151114" android:endColor="#101013" />
+            <corners android:bottomLeftRadius="25dp" android:bottomRightRadius="25dp" />
+            <gradient
+                android:angle="135"
+                android:startColor="@color/eleven_surface_raised"
+                android:centerColor="@color/eleven_surface"
+                android:endColor="@color/eleven_surface_raised" />
+            <stroke android:width="1dp" android:color="@color/eleven_stroke" />
         </shape>
     </item>
 </layer-list>

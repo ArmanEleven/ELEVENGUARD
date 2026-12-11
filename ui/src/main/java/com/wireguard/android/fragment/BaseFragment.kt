@@ -33,13 +33,17 @@ import kotlinx.coroutines.launch
 abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
     private var pendingTunnel: ObservableTunnel? = null
     private var pendingTunnelUp: Boolean? = null
+    private var pendingCompletion: ((Boolean) -> Unit)? = null
+
     private val permissionActivityResultLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         val tunnel = pendingTunnel
         val checked = pendingTunnelUp
+        val completion = pendingCompletion
         if (tunnel != null && checked != null)
-            setTunnelStateWithPermissionsResult(tunnel, checked)
+            setTunnelStateWithPermissionsResult(tunnel, checked, completion)
         pendingTunnel = null
         pendingTunnelUp = null
+        pendingCompletion = null
     }
 
     protected var selectedTunnel: ObservableTunnel?
@@ -64,6 +68,24 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
             is TunnelListItemBinding -> binding.item
             else -> return
         } ?: return
+        setTunnelStateFor(tunnel, view, checked)
+    }
+
+    fun setSelectedTunnelState(view: View, checked: Boolean, onComplete: ((Boolean) -> Unit)? = null) {
+        val tunnel = selectedTunnel
+        if (tunnel == null) {
+            onComplete?.invoke(false)
+            return
+        }
+        setTunnelStateFor(tunnel, view, checked, onComplete)
+    }
+
+    private fun setTunnelStateFor(
+        tunnel: ObservableTunnel,
+        view: View,
+        checked: Boolean,
+        onComplete: ((Boolean) -> Unit)? = null
+    ) {
         val activity = activity ?: return
         activity.lifecycleScope.launch {
             if (Application.getBackend() is GoBackend) {
@@ -72,35 +94,38 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
                     if (intent != null) {
                         pendingTunnel = tunnel
                         pendingTunnelUp = checked
+                        pendingCompletion = onComplete
                         permissionActivityResultLauncher.launch(intent)
                         return@launch
                     }
                 } catch (e: Throwable) {
                     val message = activity.getString(R.string.error_prepare, ErrorMessages[e])
-                    Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-                        .setAnchorView(view.findViewById(R.id.create_fab))
-                        .show()
+                    Snackbar.make(view, message, Snackbar.LENGTH_LONG).show()
                     Log.e(TAG, message, e)
                 }
             }
-            setTunnelStateWithPermissionsResult(tunnel, checked)
+            setTunnelStateWithPermissionsResult(tunnel, checked, onComplete)
         }
     }
 
-    private fun setTunnelStateWithPermissionsResult(tunnel: ObservableTunnel, checked: Boolean) {
+    private fun setTunnelStateWithPermissionsResult(
+        tunnel: ObservableTunnel,
+        checked: Boolean,
+        onComplete: ((Boolean) -> Unit)? = null
+    ) {
         val activity = activity ?: return
         activity.lifecycleScope.launch {
             try {
                 tunnel.setStateAsync(Tunnel.State.of(checked))
+                onComplete?.invoke(tunnel.state == Tunnel.State.UP)
             } catch (e: Throwable) {
+                onComplete?.invoke(false)
                 val error = ErrorMessages[e]
                 val messageResId = if (checked) R.string.error_up else R.string.error_down
                 val message = activity.getString(messageResId, error)
-                val view = view
-                if (view != null)
-                    Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-                        .setAnchorView(view.findViewById(R.id.create_fab))
-                        .show()
+                val anchor = view
+                if (anchor != null)
+                    Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show()
                 else
                     Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
                 Log.e(TAG, message, e)

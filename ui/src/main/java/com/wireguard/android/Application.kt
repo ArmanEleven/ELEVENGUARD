@@ -86,7 +86,15 @@ class Application : android.app.Application() {
         rootShell = RootShell(applicationContext)
         toolsInstaller = ToolsInstaller(applicationContext, rootShell)
         preferencesDataStore = PreferenceDataStoreFactory.create { applicationContext.preferencesDataStoreFile("settings") }
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        // Restore the user's saved appearance and react to changes made in Settings.
+        UserKnobs.themeMode.onEach { mode ->
+            val nightMode = when (mode) {
+                "light" -> AppCompatDelegate.MODE_NIGHT_NO
+                "system" -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                else -> AppCompatDelegate.MODE_NIGHT_YES
+            }
+            AppCompatDelegate.setDefaultNightMode(nightMode)
+        }.launchIn(coroutineScope)
         tunnelManager = TunnelManager(FileConfigStore(applicationContext))
         tunnelManager.onCreate()
         coroutineScope.launch(Dispatchers.IO) {

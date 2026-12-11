@@ -16,10 +16,10 @@
         android:id="@+id/tunnel_list_item"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginBottom="5dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
         android:background="@drawable/bg_eleven_list_item"
         android:descendantFocusability="beforeDescendants"
         android:focusable="true"
@@ -27,30 +27,51 @@
         android:paddingHorizontal="15dp"
         android:paddingVertical="13dp">
 
-        <ImageView
-            android:id="@+id/tunnel_protocol_sticker"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+        <TextView
+            android:id="@+id/tunnel_protocol_badge"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_eleven_node_sticker" />
+            android:background="@drawable/bg_eleven_chip_selected"
+            android:gravity="center"
+            android:text="WG"
+            android:textColor="#082235"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tunnel_name"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_toEndOf="@id/tunnel_protocol_sticker"
-            android:layout_marginStart="12dp"
-            android:layout_centerVertical="true"
+            android:layout_toEndOf="@id/tunnel_protocol_badge"
             android:layout_toStartOf="@id/tunnel_switch"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@{key}"
-            android:textColor="@color/elev_text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            tools:text="@sample/interface_names.json/names/names/name" />
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="10dp"
+            android:layout_centerVertical="true"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tunnel_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxWidth="220dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@{key}"
+                android:textColor="@color/elev_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="Germany · Premium" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="WIREGUARD"
+                android:textColor="@color/elev_text_muted"
+                android:textSize="9sp"
+                android:letterSpacing="0.08" />
+        </LinearLayout>
 
         <com.wireguard.android.widget.ToggleSwitch
             android:id="@+id/tunnel_switch"

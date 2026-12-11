@@ -31,9 +31,18 @@ object SubscriptionImporter {
         val inlineText: String? = null
     )
 
-    data class ImportResult(val imported: Int, val skipped: Int, val details: List<String>)
+    data class ImportResult(
+        val imported: Int,
+        val skipped: Int,
+        val details: List<String>,
+        /** Stable source URL -> existing WireGuard tunnel name mapping for safe refreshes. */
+        val profileNames: Map<String, String> = emptyMap()
+    )
 
-    suspend fun importSubscription(rawUrl: String): ImportResult = withContext(Dispatchers.IO) {
+    suspend fun importSubscription(
+        rawUrl: String,
+        previousProfiles: Map<String, String> = emptyMap()
+    ): ImportResult = withContext(Dispatchers.IO) {
         val subscriptionUri = URI(rawUrl.trim()).normalize()
         require(subscriptionUri.scheme.equals("https", ignoreCase = true)) {
             "لینک اشتراک باید با HTTPS شروع شود."
@@ -46,7 +55,8 @@ object SubscriptionImporter {
         if (subscriptionUri.path.lowercase(Locale.ROOT).endsWith(".conf")) {
             return@withContext importSources(
                 listOf(ConfigSource(subscriptionUri, fileName(subscriptionUri))),
-                emptyList()
+                emptyList(),
+                previousProfiles
             )
         }
 
@@ -106,29 +116,49 @@ object SubscriptionImporter {
             )
         }
 
-        importSources(sources.values.take(MAX_CONFIGS), emptyList())
+        importSources(sources.values.take(MAX_CONFIGS), emptyList(), previousProfiles)
     }
 
     private suspend fun importSources(
         sources: List<ConfigSource>,
-        initialDetails: List<String>
+        initialDetails: List<String>,
+        previousProfiles: Map<String, String>
     ): ImportResult {
         val tunnelManager = Application.getTunnelManager()
-        val existingNames = tunnelManager.getTunnels().map { it.name }.toMutableSet()
+        val existingTunnels = tunnelManager.getTunnels().associateBy { it.name }
+        val existingNames = existingTunnels.keys.toMutableSet()
+        val importedProfiles = LinkedHashMap<String, String>()
         val details = ArrayList<String>().apply { addAll(initialDetails) }
         var imported = 0
         var skipped = 0
 
         for (source in sources) {
+            val sourceKey = source.uri?.toString() ?: "inline:${source.name}"
             try {
                 val bytes = source.inlineText?.toByteArray(StandardCharsets.UTF_8)
                     ?: download(source.uri!!.toURL(), MAX_CONFIG_BYTES)
                 val config = Config.parse(ByteArrayInputStream(bytes))
-                val name = uniqueName(cleanName(source.name), existingNames)
-                tunnelManager.create(name, config)
-                existingNames.add(name)
+                val previousName = previousProfiles[sourceKey]
+                val previousTunnel = previousName?.let { existingTunnels[it] }
+
+                if (previousTunnel != null && previousName != null) {
+                    // Refresh the exact tunnel linked to this source. Do not create another copy.
+                    previousTunnel.setConfigAsync(config)
+                    importedProfiles[sourceKey] = previousName
+                } else {
+                    val name = uniqueName(cleanName(source.name), existingNames)
+                    tunnelManager.create(name, config)
+                    existingNames.add(name)
+                    importedProfiles[sourceKey] = name
+                }
                 imported++
             } catch (error: Exception) {
+                // Keep the prior mapping when this source is still advertised but temporarily
+                // unavailable. A later refresh can still update the same tunnel rather than
+                // accidentally creating a duplicate.
+                previousProfiles[sourceKey]?.let { previousName ->
+                    if (previousName in existingTunnels) importedProfiles[sourceKey] = previousName
+                }
                 skipped++
                 details.add("${source.name}: ${error.message ?: "فایل قابل واردکردن نیست"}")
             }
@@ -137,7 +167,7 @@ object SubscriptionImporter {
         if (imported == 0) {
             throw IllegalArgumentException(details.firstOrNull() ?: "هیچ کانفیگ WireGuard معتبری در اشتراک پیدا نشد.")
         }
-        return ImportResult(imported, skipped, details)
+        return ImportResult(imported, skipped, details, importedProfiles)
     }
 
     private fun collectInfoConfigs(

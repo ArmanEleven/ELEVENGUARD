@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ELEVENGUARD icon: lock; Lucide source: lock. See docs/licenses/LUCIDE_LICENSE.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00000000" android:strokeColor="@color/elev_text_primary" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M 5 11 H 19 Q 21 11 21 13 V 20 Q 21 22 19 22 H 5 Q 3 22 3 20 V 13 Q 3 11 5 11 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="@color/elev_text_primary" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7 11V7a5 5 0 0 1 10 0v4" />
+</vector>
