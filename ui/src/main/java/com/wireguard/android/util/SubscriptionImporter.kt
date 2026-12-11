@@ -192,7 +192,7 @@ object SubscriptionImporter {
         if (text.isBlank()) return
         text.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
             if (found.size >= MAX_CONFIGS) return
-            val candidate = line.removePrefix(""").removeSuffix(""")
+            val candidate = line.removePrefix("\"").removeSuffix("\"")
             if (candidate.contains(".conf", ignoreCase = true)) {
                 addConfigValue(base, candidate, null, found)
             }
