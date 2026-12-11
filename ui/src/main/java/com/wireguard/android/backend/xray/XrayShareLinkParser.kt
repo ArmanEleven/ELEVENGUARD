@@ -4,7 +4,6 @@
  */
 package com.wireguard.android.backend.xray
 
-import android.net.Uri
 import android.util.Base64
 import org.json.JSONObject
 import java.net.URI
@@ -132,11 +131,28 @@ object XrayShareLinkParser {
         val uri = URI(link)
         val query = parseQuery(uri.rawQuery)
         val fragmentName = uri.rawFragment?.let { decode(it) }?.takeIf { it.isNotBlank() }
-        val server = uri.host ?: parseAuthorityHost(uri.rawAuthority)
-        val port = if (uri.port > 0) uri.port else parseAuthorityPort(uri.rawAuthority)
-        require(server.isNotBlank() && port in 1..65535) { "آدرس یا پورت سرور معتبر نیست." }
 
-        val userInfo = uri.rawUserInfo?.let { decode(it) }.orEmpty()
+        var server = uri.host ?: parseAuthorityHost(uri.rawAuthority)
+        var port = if (uri.port > 0) uri.port else parseAuthorityPort(uri.rawAuthority)
+        var userInfo = uri.rawUserInfo?.let { decode(it) }.orEmpty()
+
+        // Shadowsocks supports both SIP002 links and the older Base64-wrapped form.
+        if (scheme == "ss") {
+            if (userInfo.isNotBlank()) {
+                userInfo = decodeCredential(userInfo)
+            } else {
+                val encodedPayload = link.substringAfter("://").substringBefore('#').substringBefore('?')
+                val decodedPayload = runCatching { decodeBase64(encodedPayload) }.getOrNull().orEmpty()
+                if (decodedPayload.contains('@')) {
+                    userInfo = decodedPayload.substringBefore('@')
+                    val endpoint = decodedPayload.substringAfter('@')
+                    server = parseAuthorityHost(endpoint)
+                    port = parseAuthorityPort(endpoint)
+                }
+            }
+        }
+
+        require(server.isNotBlank() && port in 1..65535) { "آدرس یا پورت سرور معتبر نیست." }
         val protocol = when (scheme) {
             "vless" -> "VLESS"
             "trojan" -> "Trojan"
@@ -179,6 +195,11 @@ object XrayShareLinkParser {
             shortId = query["sid"] ?: query["shortId"],
             spiderX = query["spx"] ?: query["spiderX"]
         )
+    }
+
+    private fun decodeCredential(value: String): String {
+        if (value.contains(':')) return value
+        return runCatching { decodeBase64(value) }.getOrDefault(value)
     }
 
     private fun decodeSubscriptionBody(value: String): String? {
