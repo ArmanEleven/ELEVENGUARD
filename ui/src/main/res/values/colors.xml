@@ -1,36 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="seed">#8ED8FF</color>
-    <color name="md_theme_light_primary">#8ED8FF</color>
-    <color name="md_theme_light_onPrimary">#062033</color>
-    <color name="md_theme_light_primaryContainer">#173C55</color>
-    <color name="md_theme_light_onPrimaryContainer">#D8F2FF</color>
-    <color name="md_theme_light_secondary">#B7E8FF</color>
-    <color name="md_theme_light_onSecondary">#102A3A</color>
-    <color name="md_theme_light_secondaryContainer">#1C4058</color>
-    <color name="md_theme_light_onSecondaryContainer">#E4F6FF</color>
-    <color name="md_theme_light_tertiary">#D7F1FF</color>
-    <color name="md_theme_light_onTertiary">#102535</color>
-    <color name="md_theme_light_tertiaryContainer">#29495E</color>
-    <color name="md_theme_light_onTertiaryContainer">#EAF8FF</color>
-    <color name="md_theme_light_error">#FFD18A</color>
-    <color name="md_theme_light_errorContainer">#49351A</color>
-    <color name="md_theme_light_onError">#241800</color>
-    <color name="md_theme_light_onErrorContainer">#FFE8C5</color>
-    <color name="md_theme_light_background">#07121D</color>
-    <color name="md_theme_light_onBackground">#EAF7FF</color>
-    <color name="md_theme_light_surface">#0B1C2A</color>
-    <color name="md_theme_light_onSurface">#EAF7FF</color>
-    <color name="md_theme_light_surfaceVariant">#183044</color>
-    <color name="md_theme_light_onSurfaceVariant">#B5C9D8</color>
-    <color name="md_theme_light_outline">#58758A</color>
-    <color name="md_theme_light_inverseOnSurface">#102331</color>
-    <color name="md_theme_light_inverseSurface">#EAF7FF</color>
-    <color name="md_theme_light_inversePrimary">#245B7B</color>
+    <color name="seed">#1E8FE1</color>
+
+    <!-- Ice / light appearance -->
+    <color name="md_theme_light_primary">#187FC4</color>
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#D4EAFB</color>
+    <color name="md_theme_light_onPrimaryContainer">#08273D</color>
+    <color name="md_theme_light_secondary">#44677D</color>
+    <color name="md_theme_light_onSecondary">#FFFFFF</color>
+    <color name="md_theme_light_secondaryContainer">#DCECF5</color>
+    <color name="md_theme_light_onSecondaryContainer">#162F3F</color>
+    <color name="md_theme_light_tertiary">#476A7C</color>
+    <color name="md_theme_light_onTertiary">#FFFFFF</color>
+    <color name="md_theme_light_tertiaryContainer">#DFEDF4</color>
+    <color name="md_theme_light_onTertiaryContainer">#1D3543</color>
+    <color name="md_theme_light_error">#BA1A1A</color>
+    <color name="md_theme_light_errorContainer">#FFDAD6</color>
+    <color name="md_theme_light_onError">#FFFFFF</color>
+    <color name="md_theme_light_onErrorContainer">#410002</color>
+    <color name="md_theme_light_background">#EEF2F8</color>
+    <color name="md_theme_light_onBackground">#0C1424</color>
+    <color name="md_theme_light_surface">#FFFFFF</color>
+    <color name="md_theme_light_onSurface">#0C1424</color>
+    <color name="md_theme_light_surfaceVariant">#E5EAF2</color>
+    <color name="md_theme_light_onSurfaceVariant">#46596D</color>
+    <color name="md_theme_light_outline">#758396</color>
+    <color name="md_theme_light_inverseOnSurface">#F0F4F8</color>
+    <color name="md_theme_light_inverseSurface">#253746</color>
+    <color name="md_theme_light_inversePrimary">#91CAF4</color>
     <color name="md_theme_light_shadow">#000000</color>
-    <color name="md_theme_light_surfaceTint">#8ED8FF</color>
-    <color name="md_theme_light_outlineVariant">#294457</color>
+    <color name="md_theme_light_surfaceTint">#1E8FE1</color>
+    <color name="md_theme_light_outlineVariant">#C6D0DA</color>
     <color name="md_theme_light_scrim">#000000</color>
+
+    <!-- Deep navy / dark appearance -->
     <color name="md_theme_dark_primary">#8ED8FF</color>
     <color name="md_theme_dark_onPrimary">#062033</color>
     <color name="md_theme_dark_primaryContainer">#173C55</color>
@@ -61,14 +65,16 @@
     <color name="md_theme_dark_surfaceTint">#8ED8FF</color>
     <color name="md_theme_dark_outlineVariant">#294457</color>
     <color name="md_theme_dark_scrim">#000000</color>
-    <color name="eleven_accent">#8ED8FF</color>
-    <color name="eleven_surface">#0D2130</color>
-    <color name="eleven_surface_raised">#173449</color>
-    <color name="eleven_stroke">#3A6279</color>
-    <color name="elev_background">#07121D</color>
-    <color name="elev_red">#8ED8FF</color>
-    <color name="elev_text_primary">#F1FAFF</color>
-    <color name="elev_text_muted">#9FB9CA</color>
-    <color name="eleven_glass">#B3153850</color>
-    <color name="eleven_glass_highlight">#35DDF5FF</color>
+
+    <!-- ELEVENGUARD component tokens; values-night/colors.xml overrides these for dark mode. -->
+    <color name="eleven_accent">#1E8FE1</color>
+    <color name="eleven_surface">#FFFFFF</color>
+    <color name="eleven_surface_raised">#F3F6FA</color>
+    <color name="eleven_stroke">#D6DEE8</color>
+    <color name="elev_background">#EEF2F8</color>
+    <color name="elev_red">#1E8FE1</color>
+    <color name="elev_text_primary">#0C1424</color>
+    <color name="elev_text_muted">#5B6679</color>
+    <color name="eleven_glass">#E6FFFFFF</color>
+    <color name="eleven_glass_highlight">#A6FFFFFF</color>
 </resources>
