@@ -32,7 +32,6 @@ class SlideToConnectView @JvmOverloads constructor(
         textSize = dp(12f)
         textAlign = Paint.Align.CENTER
         typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-        letterSpacing = 0.06f
     }
     private val track = RectF()
     private var thumbCenter = 0f
