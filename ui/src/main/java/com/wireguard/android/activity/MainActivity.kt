@@ -66,6 +66,9 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         findViewById<View>(R.id.header_add_button).setOnClickListener {
             findViewById<View?>(R.id.create_fab)?.performClick()
         }
+        findViewById<View>(R.id.header_settings_button).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
