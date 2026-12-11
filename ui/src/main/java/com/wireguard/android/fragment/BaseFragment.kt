@@ -64,14 +64,14 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
             is TunnelListItemBinding -> binding.item
             else -> return
         } ?: return
-        setTunnelState(tunnel, view, checked)
+        setTunnelStateForTunnel(tunnel, view, checked)
     }
 
     /**
      * Shared connection path for list rows, detail screens, and the home connection control.
      * This keeps Android's VPN permission prompt in the flow for userspace WireGuard.
      */
-    fun setTunnelState(tunnel: ObservableTunnel, sourceView: View, checked: Boolean) {
+    fun setTunnelStateForTunnel(tunnel: ObservableTunnel, sourceView: View, checked: Boolean) {
         val hostActivity = activity ?: return
         hostActivity.lifecycleScope.launch {
             if (Application.getBackend() is GoBackend) {
