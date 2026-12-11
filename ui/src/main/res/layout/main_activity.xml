@@ -77,16 +77,6 @@
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
-                <ImageButton
-                    android:id="@+id/header_settings_button"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_eleven_icon_button"
-                    android:contentDescription="@string/settings"
-                    android:padding="11dp"
-                    android:src="@drawable/ic_settings"
-                    android:tint="@color/elev_text_primary" />
             </LinearLayout>
 
             <View
