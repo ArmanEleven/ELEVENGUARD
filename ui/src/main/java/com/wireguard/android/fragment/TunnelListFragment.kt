@@ -7,7 +7,8 @@ package com.wireguard.android.fragment
 import android.content.Intent
 import android.content.res.Resources
 import android.os.Bundle
-import android.util.Log\nimport android.text.InputType
+import android.util.Log
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -15,11 +16,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
-import android.widget.Toast\nimport android.widget.EditText
+import android.widget.Toast
+import android.widget.EditText
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog\nimport androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
@@ -35,7 +38,8 @@ import com.wireguard.android.databinding.TunnelListItemBinding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.updater.SnackbarUpdateShower
 import com.wireguard.android.util.ErrorMessages
-import com.wireguard.android.util.QrCodeFromFileScanner\nimport com.wireguard.android.util.SubscriptionImporter
+import com.wireguard.android.util.QrCodeFromFileScanner
+import com.wireguard.android.util.SubscriptionImporter
 import com.wireguard.android.util.TunnelImporter
 import com.wireguard.android.widget.MultiselectableRelativeLayout
 import kotlinx.coroutines.SupervisorJob
@@ -114,7 +118,11 @@ class TunnelListFragment : BaseFragment() {
                             tunnelFileImportResultLauncher.launch("*/*")
                         }
 
-                        AddTunnelsSheet.REQUEST_SUBSCRIPTION -> {\n                            showSubscriptionImportDialog()\n                        }\n\n                        AddTunnelsSheet.REQUEST_SCAN -> {
+                        AddTunnelsSheet.REQUEST_SUBSCRIPTION -> {
+                            showSubscriptionImportDialog()
+                        }
+
+                        AddTunnelsSheet.REQUEST_SCAN -> {
                             qrImportResultLauncher.launch(
                                 ScanOptions()
                                     .setOrientationLocked(false)
