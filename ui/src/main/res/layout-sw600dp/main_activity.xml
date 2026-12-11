@@ -12,6 +12,7 @@
     tools:context=".activity.MainActivity">
 
     <LinearLayout
+        android:id="@+id/main_header"
         android:layout_width="match_parent"
         android:layout_height="82dp"
         android:gravity="center_vertical"
