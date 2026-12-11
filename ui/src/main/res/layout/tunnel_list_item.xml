@@ -43,7 +43,6 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:maxWidth="220dp"
             android:layout_toEndOf="@id/tunnel_protocol_badge"
             android:layout_toStartOf="@id/tunnel_switch"
             android:layout_marginStart="12dp"
@@ -55,6 +54,7 @@
                 android:id="@+id/tunnel_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:maxWidth="220dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@{key}"
