@@ -74,7 +74,12 @@ class TunnelListFragment : BaseFragment() {
                 try {
                     val qrCodeFromFileScanner = QrCodeFromFileScanner(contentResolver, QRCodeReader())
                     val result = qrCodeFromFileScanner.scan(data)
-                    TunnelImporter.importTunnel(parentFragmentManager, result.text) { showSnackbar(it) }
+                    runCatching { XraySubscriptionImporter.importSingleLinks(result.text) }
+                        .onSuccess {
+                            renderXrayProfiles()
+                            showSnackbar(getString(R.string.v2ray_subscription_added, it.added, it.total))
+                        }
+                        .onFailure { TunnelImporter.importTunnel(parentFragmentManager, result.text) { showSnackbar(it) } }
                 } catch (e: Exception) {
                     val error = ErrorMessages[e]
                     val message = Application.get().resources.getString(R.string.import_error, error)
@@ -107,7 +112,10 @@ class TunnelListFragment : BaseFragment() {
         if (qrCode != null && activity != null) {
             activity.lifecycleScope.launch {
                 runCatching { XraySubscriptionImporter.importSingleLinks(qrCode) }
-                    .onSuccess { showSnackbar(getString(R.string.v2ray_subscription_added, it.added, it.total)) }
+                    .onSuccess {
+                        renderXrayProfiles()
+                        showSnackbar(getString(R.string.v2ray_subscription_added, it.added, it.total))
+                    }
                     .onFailure { TunnelImporter.importTunnel(parentFragmentManager, qrCode) { showSnackbar(it) } }
             }
         }
@@ -142,11 +150,11 @@ class TunnelListFragment : BaseFragment() {
         }
         root.findViewById<View>(R.id.configs_overflow)?.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
-                menu.add(0, 1, 0, R.string.update_v2ray_subscriptions).setOnMenuItemClickListener {
+                menu.add(0, 1, 0, getString(R.string.update_v2ray_subscriptions)).setOnMenuItemClickListener {
                     updateAllV2RaySubscriptions()
                     true
                 }
-                menu.add(0, 2, 1, R.string.import_v2ray_clipboard).setOnMenuItemClickListener {
+                menu.add(0, 2, 1, getString(R.string.import_v2ray_clipboard)).setOnMenuItemClickListener {
                     importV2RayFromClipboard()
                     true
                 }
@@ -204,6 +212,7 @@ class TunnelListFragment : BaseFragment() {
 
     override fun onDestroyView() {
         binding = null
+        xrayProfileAdapter = null
         super.onDestroyView()
     }
 
