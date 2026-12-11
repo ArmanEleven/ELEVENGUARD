@@ -133,11 +133,11 @@ object SubscriptionImporter {
         var skipped = 0
 
         for (source in sources) {
+            val sourceKey = source.uri?.toString() ?: "inline:${source.name}"
             try {
                 val bytes = source.inlineText?.toByteArray(StandardCharsets.UTF_8)
                     ?: download(source.uri!!.toURL(), MAX_CONFIG_BYTES)
                 val config = Config.parse(ByteArrayInputStream(bytes))
-                val sourceKey = source.uri?.toString() ?: "inline:${source.name}"
                 val previousName = previousProfiles[sourceKey]
                 val previousTunnel = previousName?.let { existingTunnels[it] }
 
@@ -153,6 +153,12 @@ object SubscriptionImporter {
                 }
                 imported++
             } catch (error: Exception) {
+                // Keep the prior mapping when this source is still advertised but temporarily
+                // unavailable. A later refresh can still update the same tunnel rather than
+                // accidentally creating a duplicate.
+                previousProfiles[sourceKey]?.let { previousName ->
+                    if (previousName in existingTunnels) importedProfiles[sourceKey] = previousName
+                }
                 skipped++
                 details.add("${source.name}: ${error.message ?: "فایل قابل واردکردن نیست"}")
             }
