@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 --branch master https://github.com/WireGuard/wireguard-android.git /tmp/wireguard-android
-          cp -a /tmp/wireguard-android/. .
+          tar --exclude=.git -C /tmp/wireguard-android -cf - . | tar -xf - -C .
           if [ -f README.md ]; then
             mv README.md WIREGUARD_UPSTREAM_README.md
           fi
