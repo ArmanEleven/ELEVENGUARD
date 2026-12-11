@@ -13,6 +13,7 @@ import com.wireguard.android.Application
 import com.wireguard.android.activity.MainActivity
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.databinding.HomeFragmentBinding
+import com.wireguard.android.model.ObservableTunnel
 import kotlinx.coroutines.launch
 
 /**
@@ -50,9 +51,11 @@ class HomeFragment : BaseFragment() {
         }
     }
 
+    override fun onSelectedTunnelChanged(oldTunnel: ObservableTunnel?, newTunnel: ObservableTunnel?) = Unit
+
     fun toggleConnection(view: View) {
         val tunnel = binding?.tunnel ?: return
-        setTunnelState(tunnel, view, tunnel.state != Tunnel.State.UP)
+        setTunnelStateForTunnel(tunnel, view, tunnel.state != Tunnel.State.UP)
     }
 
     fun openProfiles(view: View) {
