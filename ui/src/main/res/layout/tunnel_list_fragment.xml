@@ -42,12 +42,12 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_eleven_chip_selected"
+                        android:background="@drawable/bg_eleven_chip"
                         android:gravity="center"
-                        android:paddingStart="15dp"
-                        android:paddingEnd="15dp"
-                        android:text="ALL"
-                        android:textColor="#082235"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="PROTOCOLS"
+                        android:textColor="@color/elev_text_primary"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -108,6 +108,30 @@
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
                         android:text="SHADOWSOCKS"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="SOCKS"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="HTTP"
                         android:textColor="@color/elev_text_primary"
                         android:textSize="10sp" />
                 </LinearLayout>
