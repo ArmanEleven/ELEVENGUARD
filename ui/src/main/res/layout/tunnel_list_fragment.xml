@@ -5,22 +5,16 @@
 
     <data>
         <import type="com.wireguard.android.model.ObservableTunnel" />
-        <variable
-            name="fragment"
-            type="com.wireguard.android.fragment.TunnelListFragment" />
-        <variable
-            name="rowConfigurationHandler"
-            type="com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowConfigurationHandler" />
-        <variable
-            name="tunnels"
-            type="com.wireguard.android.databinding.ObservableKeyedArrayList&lt;String, ObservableTunnel&gt;" />
+        <variable name="fragment" type="com.wireguard.android.fragment.TunnelListFragment" />
+        <variable name="rowConfigurationHandler" type="com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowConfigurationHandler" />
+        <variable name="tunnels" type="com.wireguard.android.databinding.ObservableKeyedArrayList&lt;String, ObservableTunnel&gt;" />
     </data>
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/main_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/md_theme_dark_background"
+        android:background="@color/elev_background"
         android:clipChildren="false">
 
         <LinearLayout
@@ -28,49 +22,333 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:fillViewport="false"
+                android:scrollbars="none"
+                android:paddingStart="17dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="17dp"
+                android:paddingBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="PROTOCOLS"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="WIREGUARD"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="VLESS"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="VMESS"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="TROJAN"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="SHADOWSOCKS"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="SOCKS"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_eleven_chip"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="HTTP"
+                        android:textColor="@color/elev_text_primary"
+                        android:textSize="10sp" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="#B3122A3A"
+                app:cardCornerRadius="23dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#3A8ED8FF"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:letterSpacing="0.08"
+                            android:text="SECURE CONNECTION"
+                            android:textColor="@color/elev_text_primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/connection_state_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="NOT CONNECTED"
+                            android:textColor="@color/elev_text_muted"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <com.wireguard.android.widget.SlideToConnectView
+                        android:id="@+id/slide_to_connect"
+                        android:layout_width="match_parent"
+                        android:layout_height="58dp"
+                        android:layout_marginTop="14dp"
+                        android:contentDescription="Slide to connect" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PING"
+                            android:textColor="@color/elev_text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/ping_result"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="— ms"
+                            android:textColor="@color/elev_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/ping_action"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_eleven_chip"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="TEST"
+                            android:textColor="@color/eleven_accent"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="13dp"
+                        android:background="@color/eleven_glass_highlight" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:letterSpacing="0.08"
+                        android:text="LIVE TRAFFIC"
+                        android:textColor="@color/elev_text_muted"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="42dp"
+                            android:layout_height="wrap_content"
+                            android:text="DOWN"
+                            android:textColor="@color/elev_text_muted"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/download_speed_bar"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="0dp"
+                            android:layout_height="5dp"
+                            android:layout_weight="1"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressBackgroundTint="#35566C"
+                            android:progressTint="#9CE2FF" />
+
+                        <TextView
+                            android:id="@+id/download_speed"
+                            android:layout_width="70dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:text="— KB/s"
+                            android:textColor="@color/elev_text_primary"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="42dp"
+                            android:layout_height="wrap_content"
+                            android:text="UP"
+                            android:textColor="@color/elev_text_muted"
+                            android:textSize="9sp"
+                            android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/upload_speed_bar"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="0dp"
+                            android:layout_height="5dp"
+                            android:layout_weight="1"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressBackgroundTint="#35566C"
+                            android:progressTint="#65BDEB" />
+
+                        <TextView
+                            android:id="@+id/upload_speed"
+                            android:layout_width="70dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:text="— KB/s"
+                            android:textColor="@color/elev_text_primary"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="22dp"
-                android:paddingTop="18dp"
-                android:paddingEnd="22dp"
-                android:paddingBottom="14dp">
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="9dp"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CONFIGURATIONS"
-                    android:textColor="@color/md_theme_dark_onSurface"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.12" />
-
-                <View
                     android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="SAVED CONFIGURATIONS"
+                    android:textColor="@color/elev_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.07" />
 
                 <TextView
+                    android:id="@+id/config_count_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/eleven_chip_background"
-                    android:paddingStart="10dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="5dp"
-                    android:text="WG  /  XRAY"
-                    android:textColor="@color/md_theme_dark_secondary"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.08" />
+                    android:text="0"
+                    android:textColor="@color/elev_text_muted"
+                    android:textSize="10sp" />
             </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/eleven_stroke" />
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -84,15 +362,15 @@
                     android:clipToPadding="false"
                     android:nextFocusDown="@id/create_fab"
                     android:nextFocusForward="@id/create_fab"
-                    android:paddingStart="12dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="96dp"
+                    android:paddingStart="5dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="5dp"
+                    android:paddingBottom="92dp"
                     android:visibility="@{tunnels.size() > 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
                     app:configurationHandler="@{rowConfigurationHandler}"
                     app:items="@{tunnels}"
                     app:layout="@{@layout/tunnel_list_item}"
-                    tools:itemCount="12"
+                    tools:itemCount="8"
                     tools:listitem="@layout/tunnel_list_item" />
 
                 <LinearLayout
@@ -101,24 +379,29 @@
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:orientation="vertical"
+                    android:padding="24dp"
                     android:visibility="@{tunnels.size() == 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
                     tools:visibility="gone">
-
-                    <ImageView
-                        android:layout_width="88dp"
-                        android:layout_height="88dp"
-                        android:layout_marginBottom="18dp"
-                        android:src="@drawable/ic_eleven_mark"
-                        android:contentDescription="@null" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_eleven_mark"
+                        android:gravity="center"
+                        android:padding="18dp"
+                        android:text="11"
+                        android:textColor="#082235"
+                        android:textSize="25sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="15dp"
                         android:text="@string/tunnel_list_placeholder"
-                        android:textColor="@color/md_theme_dark_onSurfaceVariant"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.14" />
+                        android:textColor="@color/elev_text_muted"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>
@@ -131,9 +414,8 @@
             android:layout_margin="22dp"
             android:nextFocusUp="@id/tunnel_list"
             app:backgroundTint="@color/eleven_accent"
-            app:elevation="8dp"
+            app:elevation="7dp"
             app:srcCompat="@drawable/ic_action_add_white"
-            app:tint="#FFFFFF" />
-
+            app:tint="#082235" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </layout>

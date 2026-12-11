@@ -7,6 +7,7 @@ package com.wireguard.android.fragment
 import android.content.Intent
 import android.content.res.Resources
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.text.InputType
 import android.view.LayoutInflater
@@ -14,6 +15,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.HapticFeedbackConstants
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import android.widget.Toast
@@ -36,6 +38,7 @@ import com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowC
 import com.wireguard.android.databinding.TunnelListFragmentBinding
 import com.wireguard.android.databinding.TunnelListItemBinding
 import com.wireguard.android.model.ObservableTunnel
+import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.updater.SnackbarUpdateShower
 import com.wireguard.android.util.ErrorMessages
 import com.wireguard.android.util.QrCodeFromFileScanner
@@ -43,9 +46,17 @@ import com.wireguard.android.util.SubscriptionImporter
 import com.wireguard.android.util.TunnelImporter
 import com.wireguard.android.widget.MultiselectableRelativeLayout
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.Locale
 
 /**
  * Fragment containing a list of known WireGuard tunnels. It allows creating and deleting tunnels.
@@ -55,6 +66,10 @@ class TunnelListFragment : BaseFragment() {
     private var actionMode: ActionMode? = null
     private var backPressedCallback: OnBackPressedCallback? = null
     private var binding: TunnelListFragmentBinding? = null
+    private var trafficJob: Job? = null
+    private var lastRxBytes = 0L
+    private var lastTxBytes = 0L
+    private var lastTrafficAt = 0L
     private val tunnelFileImportResultLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { data ->
         if (data == null) return@registerForActivityResult
         val activity = activity ?: return@registerForActivityResult
@@ -105,6 +120,19 @@ class TunnelListFragment : BaseFragment() {
         binding = TunnelListFragmentBinding.inflate(inflater, container, false)
         val bottomSheet = AddTunnelsSheet()
         binding?.apply {
+            slideToConnect.setConnected(selectedTunnel?.state == Tunnel.State.UP)
+            slideToConnect.onSlide = { checked ->
+                setSelectedTunnelState(slideToConnect, checked) { connected ->
+                    slideToConnect.setConnected(connected)
+                    connectionStateLabel.text = if (connected) "CONNECTED" else "NOT CONNECTED"
+                    if (connected) slideToConnect.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                }
+                if (selectedTunnel == null) {
+                    showSnackbar("Select a configuration first")
+                    slideToConnect.setConnected(false)
+                }
+            }
+            pingAction.setOnClickListener { runLatencyTest() }
             createFab.setOnClickListener {
                 if (childFragmentManager.findFragmentByTag("BOTTOM_SHEET") != null)
                     return@setOnClickListener
@@ -159,6 +187,9 @@ class TunnelListFragment : BaseFragment() {
             val tunnels = Application.getTunnelManager().getTunnels()
             if (newTunnel != null) viewForTunnel(newTunnel, tunnels)?.setSingleSelected(true)
             if (oldTunnel != null) viewForTunnel(oldTunnel, tunnels)?.setSingleSelected(false)
+            binding?.slideToConnect?.setConnected(newTunnel?.state == Tunnel.State.UP)
+            binding?.connectionStateLabel?.text = if (newTunnel?.state == Tunnel.State.UP) "CONNECTED" else "NOT CONNECTED"
+            lastTrafficAt = 0L
         }
     }
 
@@ -179,7 +210,11 @@ class TunnelListFragment : BaseFragment() {
         super.onViewStateRestored(savedInstanceState)
         binding ?: return
         binding!!.fragment = this
-        lifecycleScope.launch { binding!!.tunnels = Application.getTunnelManager().getTunnels() }
+        lifecycleScope.launch {
+            val tunnels = Application.getTunnelManager().getTunnels()
+            binding?.tunnels = tunnels
+            binding?.configCountLabel?.text = tunnels.size.toString()
+        }
         binding!!.rowConfigurationHandler = object : RowConfigurationHandler<TunnelListItemBinding, ObservableTunnel> {
             override fun onConfigureRow(binding: TunnelListItemBinding, item: ObservableTunnel, position: Int) {
                 binding.fragment = this@TunnelListFragment
@@ -198,6 +233,88 @@ class TunnelListFragment : BaseFragment() {
                     (binding.root as MultiselectableRelativeLayout).setMultiSelected(actionModeListener.checkedItems.contains(position))
                 else
                     (binding.root as MultiselectableRelativeLayout).setSingleSelected(selectedTunnel == item)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        trafficJob?.cancel()
+        trafficJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (isActive) {
+                val currentBinding = binding
+                val tunnel = selectedTunnel
+                if (currentBinding != null && tunnel != null && tunnel.state == Tunnel.State.UP) {
+                    try {
+                        val stats = tunnel.getStatisticsAsync()
+                        val now = SystemClock.elapsedRealtime()
+                        if (lastTrafficAt > 0L) {
+                            val elapsedSeconds = ((now - lastTrafficAt).coerceAtLeast(1L)) / 1000.0
+                            val down = ((stats.totalRx() - lastRxBytes).coerceAtLeast(0L) / elapsedSeconds).toLong()
+                            val up = ((stats.totalTx() - lastTxBytes).coerceAtLeast(0L) / elapsedSeconds).toLong()
+                            currentBinding.downloadSpeed.text = formatSpeed(down)
+                            currentBinding.uploadSpeed.text = formatSpeed(up)
+                            currentBinding.downloadSpeedBar.progress = (down / 5_000_000.0 * 100).toInt().coerceIn(0, 100)
+                            currentBinding.uploadSpeedBar.progress = (up / 5_000_000.0 * 100).toInt().coerceIn(0, 100)
+                        }
+                        lastRxBytes = stats.totalRx()
+                        lastTxBytes = stats.totalTx()
+                        lastTrafficAt = now
+                        currentBinding.slideToConnect.setConnected(true)
+                        currentBinding.connectionStateLabel.text = "CONNECTED"
+                    } catch (error: Throwable) {
+                        clearTraffic(currentBinding)
+                    }
+                } else if (currentBinding != null) {
+                    lastTrafficAt = 0L
+                    clearTraffic(currentBinding)
+                    currentBinding.slideToConnect.setConnected(false)
+                    currentBinding.connectionStateLabel.text = "NOT CONNECTED"
+                }
+                delay(1000)
+            }
+        }
+    }
+
+    override fun onPause() {
+        trafficJob?.cancel()
+        trafficJob = null
+        super.onPause()
+    }
+
+    private fun clearTraffic(currentBinding: TunnelListFragmentBinding) {
+        currentBinding.downloadSpeed.text = "— KB/s"
+        currentBinding.uploadSpeed.text = "— KB/s"
+        currentBinding.downloadSpeedBar.progress = 0
+        currentBinding.uploadSpeedBar.progress = 0
+    }
+
+    private fun formatSpeed(bytesPerSecond: Long): String {
+        return if (bytesPerSecond >= 1_000_000L) {
+            String.format(Locale.ROOT, "%.1f MB/s", bytesPerSecond / 1_000_000.0)
+        } else {
+            String.format(Locale.ROOT, "%.0f KB/s", bytesPerSecond / 1_000.0)
+        }
+    }
+
+    private fun runLatencyTest() {
+        val currentBinding = binding ?: return
+        currentBinding.pingAction.isEnabled = false
+        currentBinding.pingResult.text = "Testing…"
+        lifecycleScope.launch {
+            try {
+                val latency = withContext(Dispatchers.IO) {
+                    val started = SystemClock.elapsedRealtimeNanos()
+                    Socket().use { socket ->
+                        socket.connect(InetSocketAddress("1.1.1.1", 443), 2500)
+                    }
+                    (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000L
+                }
+                binding?.pingResult?.text = "$latency ms"
+            } catch (_: Exception) {
+                binding?.pingResult?.text = "Unavailable"
+            } finally {
+                binding?.pingAction?.isEnabled = true
             }
         }
     }
