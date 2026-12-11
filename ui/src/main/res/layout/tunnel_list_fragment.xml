@@ -91,7 +91,7 @@
                     android:minWidth="34dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="@{Integer.toString(tunnels.size())}"
+                    android:text="@{String.valueOf(tunnels.size())}"
                     android:textColor="@color/elev_text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold"
