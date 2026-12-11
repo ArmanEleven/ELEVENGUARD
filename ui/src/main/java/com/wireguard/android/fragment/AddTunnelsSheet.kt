@@ -56,7 +56,7 @@ class AddTunnelsSheet : BottomSheetDialogFragment() {
                     peekHeight = 0
                     addBottomSheetCallback(bottomSheetCallback)
                 }
-                dialog.findViewById<View>(R.id.create_empty)?.setOnClickListener {
+                dialog.findViewById<View>(R.id.import_subscription)?.setOnClickListener {\n                    dismiss()\n                    onRequestImportSubscription()\n                }\n                dialog.findViewById<View>(R.id.create_empty)?.setOnClickListener {
                     dismiss()
                     onRequestCreateConfig()
                 }
@@ -89,7 +89,7 @@ class AddTunnelsSheet : BottomSheetDialogFragment() {
         setFragmentResult(REQUEST_KEY_NEW_TUNNEL, Bundle().apply { putString(REQUEST_METHOD, REQUEST_IMPORT) })
     }
 
-    private fun onRequestScanQRCode() {
+    private fun onRequestImportSubscription() {\n        setFragmentResult(REQUEST_KEY_NEW_TUNNEL, Bundle().apply { putString(REQUEST_METHOD, REQUEST_SUBSCRIPTION) })\n    }\n\n    private fun onRequestScanQRCode() {
         setFragmentResult(REQUEST_KEY_NEW_TUNNEL, Bundle().apply { putString(REQUEST_METHOD, REQUEST_SCAN) })
     }
 
@@ -98,6 +98,6 @@ class AddTunnelsSheet : BottomSheetDialogFragment() {
         const val REQUEST_METHOD = "request_method"
         const val REQUEST_CREATE = "request_create"
         const val REQUEST_IMPORT = "request_import"
-        const val REQUEST_SCAN = "request_scan"
+        const val REQUEST_SCAN = "request_scan"\n        const val REQUEST_SUBSCRIPTION = "request_subscription"
     }
 }
