@@ -4,6 +4,8 @@
  */
 package com.wireguard.android.fragment
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
 import android.os.Bundle
@@ -30,6 +32,7 @@ import com.google.zxing.qrcode.QRCodeReader
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.wireguard.android.Application
+import com.wireguard.android.backend.xray.XraySubscriptionImporter
 import com.wireguard.android.R
 import com.wireguard.android.activity.TunnelCreatorActivity
 import com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowConfigurationHandler
@@ -72,7 +75,18 @@ class TunnelListFragment : BaseFragment() {
                     showSnackbar(message)
                 }
             } else {
-                TunnelImporter.importTunnel(contentResolver, data) { showSnackbar(it) }
+                val text = runCatching {
+                    contentResolver.openInputStream(data)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                }.getOrDefault("")
+                if (text.isNotBlank()) {
+                    activity.lifecycleScope.launch {
+                        runCatching { XraySubscriptionImporter.importSingleLinks(text) }
+                            .onSuccess { showSnackbar(getString(R.string.v2ray_subscription_added, it.added, it.total)) }
+                            .onFailure { TunnelImporter.importTunnel(contentResolver, data) { showSnackbar(it) } }
+                    }
+                } else {
+                    TunnelImporter.importTunnel(contentResolver, data) { showSnackbar(it) }
+                }
             }
         }
     }
@@ -81,7 +95,11 @@ class TunnelListFragment : BaseFragment() {
         val qrCode = result.contents
         val activity = activity
         if (qrCode != null && activity != null) {
-            activity.lifecycleScope.launch { TunnelImporter.importTunnel(parentFragmentManager, qrCode) { showSnackbar(it) } }
+            activity.lifecycleScope.launch {
+                runCatching { XraySubscriptionImporter.importSingleLinks(qrCode) }
+                    .onSuccess { showSnackbar(getString(R.string.v2ray_subscription_added, it.added, it.total)) }
+                    .onFailure { TunnelImporter.importTunnel(parentFragmentManager, qrCode) { showSnackbar(it) } }
+            }
         }
     }
 
@@ -120,6 +138,14 @@ class TunnelListFragment : BaseFragment() {
 
                         AddTunnelsSheet.REQUEST_SUBSCRIPTION -> {
                             showSubscriptionImportDialog()
+                        }
+
+                        AddTunnelsSheet.REQUEST_V2RAY_CLIPBOARD -> {
+                            importV2RayFromClipboard()
+                        }
+
+                        AddTunnelsSheet.REQUEST_V2RAY_UPDATE_ALL -> {
+                            updateAllV2RaySubscriptions()
                         }
 
                         AddTunnelsSheet.REQUEST_SCAN -> {
@@ -206,38 +232,87 @@ class TunnelListFragment : BaseFragment() {
     }
 
     private fun showSubscriptionImportDialog() {
-        val input = EditText(requireContext()).apply {
-            hint = getString(R.string.subscription_url_hint)
+        val nameInput = EditText(requireContext()).apply {
+            hint = getString(R.string.v2ray_subscription_name_hint)
+            setSingleLine(true)
+        }
+        val urlInput = EditText(requireContext()).apply {
+            hint = getString(R.string.v2ray_subscription_url_hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setSingleLine(true)
         }
+        val fields = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(48, 8, 48, 0)
+            addView(nameInput)
+            addView(urlInput)
+        }
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.import_subscription_title)
-            .setMessage(R.string.import_subscription_description)
-            .setView(input)
+            .setView(fields)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.import_subscription_action) { _, _ ->
-                val subscriptionUrl = input.text.toString().trim()
+                val subscriptionUrl = urlInput.text.toString().trim()
                 if (subscriptionUrl.isBlank()) {
                     showSnackbar(getString(R.string.subscription_url_required))
                     return@setPositiveButton
                 }
+                val subscriptionName = nameInput.text.toString().trim().ifBlank {
+                    runCatching { java.net.URI(subscriptionUrl).host }.getOrNull() ?: "Subscription"
+                }
                 lifecycleScope.launch {
                     try {
-                        val result = SubscriptionImporter.importSubscription(subscriptionUrl)
-                        val message = if (result.skipped == 0) {
-                            getString(R.string.subscription_import_success, result.imported)
-                        } else {
-                            getString(R.string.subscription_import_partial, result.imported, result.skipped)
+                        val result = XraySubscriptionImporter.addSubscription(subscriptionName, subscriptionUrl)
+                        showSnackbar(getString(R.string.v2ray_subscription_added, result.added, result.total))
+                    } catch (xrayError: Exception) {
+                        // Preserve support for existing WireGuard .conf subscription providers.
+                        try {
+                            val result = SubscriptionImporter.importSubscription(subscriptionUrl)
+                            showSnackbar(getString(R.string.subscription_import_success, result.imported))
+                        } catch (wireGuardError: Exception) {
+                            Log.e(TAG, "Subscription import failed", wireGuardError)
+                            showSnackbar(getString(R.string.import_error, wireGuardError.message ?: getString(R.string.generic_error, "subscription")))
                         }
-                        showSnackbar(message)
-                    } catch (error: Exception) {
-                        Log.e(TAG, "Subscription import failed", error)
-                        showSnackbar(getString(R.string.import_error, error.message ?: getString(R.string.generic_error, "subscription")))
                     }
                 }
             }
             .show()
+    }
+
+    private fun importV2RayFromClipboard() {
+        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.coerceToText(requireContext())?.toString()?.trim().orEmpty()
+        if (text.isBlank()) {
+            showSnackbar(getString(R.string.v2ray_clipboard_empty))
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val result = if (text.startsWith("https://", true)) {
+                    val name = runCatching { java.net.URI(text).host }.getOrNull() ?: "Subscription"
+                    XraySubscriptionImporter.addSubscription(name, text)
+                } else {
+                    XraySubscriptionImporter.importSingleLinks(text)
+                }
+                showSnackbar(getString(R.string.v2ray_subscription_added, result.added, result.total))
+            } catch (error: Exception) {
+                Log.e(TAG, "V2Ray clipboard import failed", error)
+                showSnackbar(error.message ?: getString(R.string.v2ray_clipboard_empty))
+            }
+        }
+    }
+
+    private fun updateAllV2RaySubscriptions() {
+        lifecycleScope.launch {
+            try {
+                val results = XraySubscriptionImporter.updateAllSubscriptions()
+                showSnackbar(getString(R.string.v2ray_subscriptions_updated, results.size))
+            } catch (error: Exception) {
+                Log.e(TAG, "V2Ray subscription update failed", error)
+                showSnackbar(error.message ?: getString(R.string.generic_error, "subscription"))
+            }
+        }
     }
 
     private fun showSnackbar(message: CharSequence) {
