@@ -165,7 +165,7 @@ class SubscriptionsFragment : Fragment() {
         val card = MaterialCardView(context).apply {
             radius = dp(context, 19).toFloat()
             cardElevation = 0f
-            cardBackgroundColor = ContextCompat.getColor(context, R.color.eleven_surface)
+            setCardBackgroundColor(ContextCompat.getColor(context, R.color.eleven_surface))
             strokeColor = ContextCompat.getColor(context, R.color.eleven_stroke)
             strokeWidth = dp(context, 1)
             layoutParams = LinearLayout.LayoutParams(
