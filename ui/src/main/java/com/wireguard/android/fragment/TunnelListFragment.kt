@@ -131,7 +131,7 @@ class TunnelListFragment : BaseFragment() {
                     slideToConnect.setConnected(false)
                 }
             }
-            pingAction.setOnClickListener { runLatencyTest() }
+            pingAction.setOnClickListener { runEndpointReachabilityTest() }
             createFab.setOnClickListener {
                 if (childFragmentManager.findFragmentByTag("BOTTOM_SHEET") != null)
                     return@setOnClickListener
@@ -296,7 +296,7 @@ class TunnelListFragment : BaseFragment() {
         }
     }
 
-    private fun runLatencyTest() {
+    private fun runEndpointReachabilityTest() {
         val currentBinding = binding ?: return
         val tunnel = selectedTunnel
         if (tunnel == null) {
