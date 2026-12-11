@@ -24,9 +24,9 @@ object XrayCoreBridge {
     private var controller: CoreController? = null
 
     private val callback = object : CoreCallbackHandler {
-        override fun startup(): Int = 0
-        override fun shutdown(): Int = 0
-        override fun onEmitStatus(code: Int, message: String): Int = 0
+        override fun startup(): Long = 0L
+        override fun shutdown(): Long = 0L
+        override fun onEmitStatus(code: Long, message: String): Long = 0L
     }
 
     fun initialize(context: Context): String = synchronized(lock) {
