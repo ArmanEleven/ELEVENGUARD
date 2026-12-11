@@ -86,6 +86,9 @@ object XraySubscriptionImporter {
             connection.setRequestProperty("Accept", "text/plain, application/json, */*")
             connection.setRequestProperty("User-Agent", "ELEVENGUARD/1.0")
             val status = connection.responseCode
+            require(connection.url.protocol.equals("https", ignoreCase = true)) {
+                "مسیر تغییرمسیر اشتراک باید همچنان HTTPS باشد."
+            }
             require(status in 200..299) { "دریافت اشتراک ناموفق بود (HTTP $status)." }
             val declaredLength = connection.contentLengthLong
             require(declaredLength <= MAX_RESPONSE_BYTES) { "حجم پاسخ اشتراک بیش از حد مجاز است." }
