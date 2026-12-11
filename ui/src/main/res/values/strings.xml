@@ -66,7 +66,7 @@
     <string name="allow_remote_control_intents_summary_on">External apps may toggle tunnels (advanced)</string>
     <string name="allow_remote_control_intents_title">Allow remote control apps</string>
     <string name="allowed_ips">Allowed IPs</string>
-    <string name="app_name" translatable="false">WireGuard</string>
+    <string name="app_name" translatable="false">ELEVENGUARD</string>
     <string name="bad_config_context">%1$s\'s %2$s</string>
     <string name="bad_config_context_top_level">%s</string>
     <string name="bad_config_error">%1$s in %2$s</string>
@@ -93,18 +93,18 @@
     <string name="config_rename_error">Cannot rename configuration file “%s”</string>
     <string name="config_save_error">Cannot save configuration for “%1$s”: %2$s</string>
     <string name="config_save_success">Successfully saved configuration for “%s”</string>
-    <string name="create_activity_title">Create WireGuard Tunnel</string>
+    <string name="create_activity_title">New configuration</string>
     <string name="create_bin_dir_error">Cannot create local binary directory</string>
     <string name="create_downloads_file_error">Cannot create file in downloads directory</string>
     <string name="create_empty">Create from scratch</string>
     <string name="create_from_file">Import from file or archive</string>
     <string name="import_subscription">Import from subscription URL</string>
-    <string name="import_subscription_title">Import WireGuard subscription</string>
+    <string name="import_subscription_title">Import subscription</string>
     <string name="import_subscription_description">Paste the HTTPS subscription link. ELEVENGUARD will find and validate its .conf files.</string>
     <string name="import_subscription_action">Import</string>
     <string name="subscription_url_hint">https://example.com/sub/…</string>
     <string name="subscription_url_required">Enter a subscription URL.</string>
-    <string name="subscription_import_success">Imported %1$d WireGuard configurations.</string>
+    <string name="subscription_import_success">Imported %1$d configurations.</string>
     <string name="subscription_import_partial">Imported %1$d configurations; skipped %2$d invalid files.</string>
     <string name="create_from_qr_code">Scan from QR code</string>
     <string name="create_output_dir_error">Cannot create output directory</string>
@@ -239,7 +239,7 @@ Thanks again for your contribution.</string>
     <string name="tunnel_create_success">Successfully created tunnel “%s”</string>
     <string name="tunnel_error_already_exists">Tunnel “%s” already exists</string>
     <string name="tunnel_error_invalid_name">Invalid name</string>
-    <string name="tunnel_list_placeholder">Add a tunnel using the button below</string>
+    <string name="tunnel_list_placeholder">NO CONFIGURATIONS</string>
     <string name="tunnel_name">Tunnel Name</string>
     <string name="tunnel_on_error">Unable to turn tunnel on (wgTurnOn returned %d)</string>
     <string name="tunnel_dns_failure">Unable to resolve DNS hostname: “%s”</string>
