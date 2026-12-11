@@ -77,4 +77,7 @@
     <color name="elev_text_muted">#5B6679</color>
     <color name="eleven_glass">#E6FFFFFF</color>
     <color name="eleven_glass_highlight">#A6FFFFFF</color>
+    <color name="eleven_accent_soft">#1F1E8FE1</color>
+    <color name="eleven_on_accent">#FFFFFF</color>
+    <color name="eleven_connected_track">#DCEFE5</color>
 </resources>
