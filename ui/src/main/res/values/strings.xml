@@ -104,6 +104,13 @@
     <string name="v2ray_subscription_url_hint">https://…</string>
     <string name="v2ray_subscription_added">Added %1$d new servers (%2$d total).</string>
     <string name="v2ray_clipboard_empty">Clipboard does not contain a supported V2Ray link.</string>
+    <string name="v2ray_profiles_title">V2Ray</string>
+    <string name="more_options">More options</string>
+    <string name="v2ray_profile_details">Server details</string>
+    <string name="v2ray_profile_copy">Copy link</string>
+    <string name="v2ray_profile_remove">Remove server</string>
+    <string name="v2ray_profile_copied">Link copied.</string>
+    <string name="v2ray_profile_removed">Server removed.</string>
     <string name="v2ray_subscriptions_updated">Updated %1$d subscriptions.</string>
     <string name="import_subscription">Import from subscription URL</string>
     <string name="import_subscription_title">Import subscription</string>
@@ -307,17 +314,17 @@ Thanks again for your contribution.</string>
 
     <string name="profiles_eyebrow">PROFILE LIBRARY</string>
     <string name="profiles_title">Configurations</string>
-    <string name="profiles_subtitle">Keep your connection profiles organized.</string>
+    <string name="profiles_subtitle"></string>
     <string name="saved_profiles">SAVED PROFILES</string>
-    <string name="profiles_empty_title">Your library is empty</string>
-    <string name="profiles_empty_body">Add a WireGuard profile using a file, QR code or subscription link.</string>
+    <string name="profiles_empty_title">No configs</string>
+    <string name="profiles_empty_body">Add a server or subscription.</string>
     <string name="wireguard_profile">WireGuard profile</string>
     <string name="connection_active_short">WIREGUARD  •  CONNECTED</string>
     <string name="profile_ready_short">WIREGUARD  •  READY</string>
 
     <string name="add_sheet_title">Add a configuration</string>
-    <string name="add_sheet_subtitle">Choose how you want to add a profile.</string>
-    <string name="add_sheet_footer">Profiles are imported and validated on this device.</string>
+    <string name="add_sheet_subtitle"></string>
+    <string name="add_sheet_footer"></string>
     <string name="connection_choose_server">Choose a server</string>
     <string name="connection_no_server">No server selected</string>
     <string name="connection_panel_title">Connection</string>
