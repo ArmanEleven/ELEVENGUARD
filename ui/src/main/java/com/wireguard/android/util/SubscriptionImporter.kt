@@ -4,10 +4,13 @@
  */
 package com.wireguard.android.util
 
+import android.util.Base64
 import com.wireguard.android.Application
 import com.wireguard.config.Config
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
@@ -16,11 +19,17 @@ import java.net.URL
 import java.nio.charset.StandardCharsets
 import java.util.Locale
 
-/** Imports WireGuard .conf files exposed by an HTTPS subscription page. */
+/** Imports WireGuard .conf files exposed by a subscription service. */
 object SubscriptionImporter {
     private const val MAX_PAGE_BYTES = 1024 * 1024
     private const val MAX_CONFIG_BYTES = 256 * 1024
     private const val MAX_CONFIGS = 40
+
+    private data class ConfigSource(
+        val uri: URI?,
+        val name: String,
+        val inlineText: String? = null
+    )
 
     data class ImportResult(val imported: Int, val skipped: Int, val details: List<String>)
 
@@ -33,59 +42,199 @@ object SubscriptionImporter {
             "آدرس اشتراک معتبر نیست."
         }
 
-        val page = download(subscriptionUri.toURL(), MAX_PAGE_BYTES)
-        val pageText = String(page, StandardCharsets.UTF_8)
-        val configLinks = extractConfigLinks(subscriptionUri, pageText)
-        val entries = if (configLinks.isNotEmpty()) {
-            configLinks
-        } else if (pageText.trimStart().startsWith("[Interface]", ignoreCase = true)) {
-            listOf(subscriptionUri to fileName(subscriptionUri))
-        } else {
-            throw IllegalArgumentException("هیچ لینک فایل .conf در صفحه اشتراک پیدا نشد.")
+        // A direct .conf URL is valid input too; do not treat it as a subscription page.
+        if (subscriptionUri.path.lowercase(Locale.ROOT).endsWith(".conf")) {
+            return@withContext importSources(
+                listOf(ConfigSource(subscriptionUri, fileName(subscriptionUri))),
+                emptyList()
+            )
         }
 
+        val pageBytes = download(subscriptionUri.toURL(), MAX_PAGE_BYTES)
+        val pageText = String(pageBytes, StandardCharsets.UTF_8)
+        val sources = LinkedHashMap<String, ConfigSource>()
+
+        // The subscription page uses /info to publish WireGuard downloads/profiles.
+        val infoUri = endpoint(subscriptionUri, "info")
+        val infoText = try {
+            String(download(infoUri.toURL(), MAX_PAGE_BYTES), StandardCharsets.UTF_8)
+        } catch (_: Exception) {
+            ""
+        }
+        if (infoText.isNotBlank()) {
+            collectInfoConfigs(infoUri, infoText, sources)
+        }
+
+        // Some providers expose direct config URLs in the plain-text links endpoint.
+        val linksUri = endpoint(subscriptionUri, "links")
+        val linksText = try {
+            String(download(linksUri.toURL(), MAX_PAGE_BYTES), StandardCharsets.UTF_8)
+        } catch (_: Exception) {
+            ""
+        }
+        collectTextConfigLinks(subscriptionUri, linksText, sources)
+
+        // The same links may be returned as Base64 by /links_base64.
+        if (sources.isEmpty()) {
+            val encodedUri = endpoint(subscriptionUri, "links_base64")
+            val encoded = try {
+                String(download(encodedUri.toURL(), MAX_PAGE_BYTES), StandardCharsets.UTF_8).trim()
+            } catch (_: Exception) {
+                ""
+            }
+            if (encoded.isNotBlank()) {
+                val decoded = try {
+                    String(Base64.decode(encoded, Base64.DEFAULT), StandardCharsets.UTF_8)
+                } catch (_: Exception) {
+                    ""
+                }
+                collectTextConfigLinks(subscriptionUri, decoded, sources)
+            }
+        }
+
+        // Keep support for providers that render .conf URLs as ordinary HTML anchors.
+        collectHtmlConfigLinks(subscriptionUri, pageText, sources)
+
+        // A server may return the raw config body at the subscription URL itself.
+        if (sources.isEmpty() && pageText.trimStart().startsWith("[Interface]", ignoreCase = true)) {
+            sources[subscriptionUri.toString()] = ConfigSource(subscriptionUri, fileName(subscriptionUri))
+        }
+
+        if (sources.isEmpty()) {
+            throw IllegalArgumentException(
+                "از اشتراک فایلی پیدا نشد. پاسخ /info، /links و /links_base64 بررسی شد؛ سرور لینک دانلود WireGuard برنگرداند."
+            )
+        }
+
+        importSources(sources.values.take(MAX_CONFIGS), emptyList())
+    }
+
+    private suspend fun importSources(
+        sources: List<ConfigSource>,
+        initialDetails: List<String>
+    ): ImportResult {
         val tunnelManager = Application.getTunnelManager()
         val existingNames = tunnelManager.getTunnels().map { it.name }.toMutableSet()
-        val details = ArrayList<String>()
+        val details = ArrayList<String>().apply { addAll(initialDetails) }
         var imported = 0
         var skipped = 0
 
-        for ((configUri, suggestedName) in entries) {
+        for (source in sources) {
             try {
-                val configBytes = if (configUri == subscriptionUri && entries.size == 1 &&
-                    pageText.trimStart().startsWith("[Interface]", ignoreCase = true)) page
-                else download(configUri.toURL(), MAX_CONFIG_BYTES)
-                val config = Config.parse(ByteArrayInputStream(configBytes))
-                val name = uniqueName(cleanName(suggestedName), existingNames)
+                val bytes = source.inlineText?.toByteArray(StandardCharsets.UTF_8)
+                    ?: download(source.uri!!.toURL(), MAX_CONFIG_BYTES)
+                val config = Config.parse(ByteArrayInputStream(bytes))
+                val name = uniqueName(cleanName(source.name), existingNames)
                 tunnelManager.create(name, config)
                 existingNames.add(name)
                 imported++
             } catch (error: Exception) {
                 skipped++
-                details.add("$suggestedName: ${error.message ?: "فایل قابل واردکردن نیست"}")
+                details.add("${source.name}: ${error.message ?: "فایل قابل واردکردن نیست"}")
             }
         }
 
         if (imported == 0) {
             throw IllegalArgumentException(details.firstOrNull() ?: "هیچ کانفیگ WireGuard معتبری در اشتراک پیدا نشد.")
         }
-        ImportResult(imported, skipped, details)
+        return ImportResult(imported, skipped, details)
     }
 
-    private fun extractConfigLinks(base: URI, html: String): List<Pair<URI, String>> {
-        val hrefPattern = Regex("""(?is)href\s*=\s*(['"])(.*?)\1""")
-        val found = LinkedHashMap<String, Pair<URI, String>>()
-        for (match in hrefPattern.findAll(html)) {
-            val href = decodeHtml(match.groupValues[2].trim())
-            if (href.isBlank()) continue
-            val resolved = try { base.resolve(URI(href)).normalize() } catch (_: Exception) { continue }
-            if (!resolved.scheme.equals("https", ignoreCase = true)) continue
-            if (!resolved.host.equals(base.host, ignoreCase = true) || effectivePort(resolved) != effectivePort(base)) continue
-            if (!resolved.path.lowercase(Locale.ROOT).endsWith(".conf")) continue
-            found.putIfAbsent(resolved.toString(), resolved to fileName(resolved))
-            if (found.size >= MAX_CONFIGS) break
+    private fun collectInfoConfigs(
+        base: URI,
+        jsonText: String,
+        found: MutableMap<String, ConfigSource>
+    ) {
+        val root = try { JSONObject(jsonText) } catch (_: Exception) { return }
+        val wireguard = root.optJSONObject("wireguard") ?: return
+        listOf("downloads", "profiles").forEach { key ->
+            val array = wireguard.optJSONArray(key) ?: return@forEach
+            for (index in 0 until array.length()) {
+                if (found.size >= MAX_CONFIGS) return
+                val item = array.opt(index)
+                when (item) {
+                    is String -> addConfigValue(base, item, null, found)
+                    is JSONObject -> {
+                        val name = firstNonBlank(
+                            item.optString("name"),
+                            item.optString("title"),
+                            item.optString("filename")
+                        )
+                        val url = firstNonBlank(
+                            item.optString("url"),
+                            item.optString("download_url"),
+                            item.optString("href")
+                        )
+                        val body = firstNonBlank(
+                            item.optString("body"),
+                            item.optString("config"),
+                            item.optString("content"),
+                            item.optString("conf"),
+                            item.optString("text")
+                        )
+                        if (body.startsWith("[Interface]", ignoreCase = true)) {
+                            val label = name.ifBlank { "WireGuard ${index + 1}" }
+                            found.putIfAbsent("inline:$label", ConfigSource(null, label, body))
+                        } else if (url.isNotBlank()) {
+                            addConfigValue(base, url, name.ifBlank { null }, found)
+                        }
+                    }
+                }
+            }
         }
-        return found.values.toList()
+    }
+
+    private fun collectTextConfigLinks(
+        base: URI,
+        text: String,
+        found: MutableMap<String, ConfigSource>
+    ) {
+        if (text.isBlank()) return
+        text.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
+            if (found.size >= MAX_CONFIGS) return
+            val candidate = line.removePrefix(""").removeSuffix(""")
+            if (candidate.contains(".conf", ignoreCase = true)) {
+                addConfigValue(base, candidate, null, found)
+            }
+        }
+    }
+
+    private fun collectHtmlConfigLinks(
+        base: URI,
+        html: String,
+        found: MutableMap<String, ConfigSource>
+    ) {
+        val hrefPattern = Regex("""(?is)href\s*=\s*(['"])(.*?)\1""")
+        for (match in hrefPattern.findAll(html)) {
+            if (found.size >= MAX_CONFIGS) break
+            addConfigValue(base, decodeHtml(match.groupValues[2].trim()), null, found)
+        }
+        val pathPattern = Regex("""(?i)(?:https?://[^\s"'<>]+)?/[^\s"'<>]+\.conf(?:\?[^\s"'<>]*)?""")
+        for (match in pathPattern.findAll(html)) {
+            if (found.size >= MAX_CONFIGS) break
+            addConfigValue(base, decodeHtml(match.value), null, found)
+        }
+    }
+
+    private fun addConfigValue(
+        base: URI,
+        value: String,
+        suggestedName: String?,
+        found: MutableMap<String, ConfigSource>
+    ) {
+        val candidate = decodeHtml(value.trim())
+        if (candidate.isBlank() || !candidate.contains(".conf", ignoreCase = true)) return
+        val resolved = try { base.resolve(URI(candidate)).normalize() } catch (_: Exception) { return }
+        if (!resolved.scheme.equals("https", ignoreCase = true)) return
+        if (!resolved.host.equals(base.host, ignoreCase = true) || effectivePort(resolved) != effectivePort(base)) return
+        if (!resolved.path.lowercase(Locale.ROOT).endsWith(".conf")) return
+        val name = suggestedName?.takeIf { it.isNotBlank() } ?: fileName(resolved)
+        found.putIfAbsent(resolved.toString(), ConfigSource(resolved, name))
+    }
+
+    private fun endpoint(subscription: URI, name: String): URI {
+        val basePath = subscription.path.trimEnd('/')
+        return URI(subscription.scheme, subscription.authority, "$basePath/$name", null, null)
     }
 
     private fun download(url: URL, maxBytes: Int): ByteArray {
@@ -95,7 +244,7 @@ object SubscriptionImporter {
             connection.connectTimeout = 15_000
             connection.readTimeout = 20_000
             connection.instanceFollowRedirects = false
-            connection.setRequestProperty("Accept", "text/html, text/plain, application/octet-stream")
+            connection.setRequestProperty("Accept", "application/json, text/plain, text/html, application/octet-stream")
             connection.setRequestProperty("User-Agent", "ELEVENGUARD-Android")
             val status = connection.responseCode
             require(status in 200..299) { "دریافت فایل از سرور ناموفق بود (HTTP $status)." }
@@ -125,10 +274,14 @@ object SubscriptionImporter {
         .replace("&#39;", "'", ignoreCase = true)
         .replace("&apos;", "'", ignoreCase = true)
 
+    private fun firstNonBlank(vararg values: String): String =
+        values.firstOrNull { it.isNotBlank() && it != "null" }.orEmpty()
+
     private fun effectivePort(uri: URI): Int = if (uri.port >= 0) uri.port else 443
 
     private fun fileName(uri: URI): String =
-        uri.path.substringAfterLast('/').ifBlank { "WireGuard" }.removeSuffix(".conf").removeSuffix(".CONF")
+        uri.path.substringAfterLast('/').ifBlank { "WireGuard" }
+            .removeSuffix(".conf").removeSuffix(".CONF")
 
     private fun cleanName(value: String): String {
         val cleaned = value.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().take(48)
