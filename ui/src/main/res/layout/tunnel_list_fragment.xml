@@ -145,10 +145,10 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="#B3122A3A"
+                app:cardBackgroundColor="@color/eleven_surface"
                 app:cardCornerRadius="23dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#3A8ED8FF"
+                app:strokeColor="@color/eleven_stroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -274,8 +274,8 @@
                             android:layout_weight="1"
                             android:max="100"
                             android:progress="0"
-                            android:progressBackgroundTint="#35566C"
-                            android:progressTint="#9CE2FF" />
+                            android:progressBackgroundTint="@color/eleven_stroke"
+                            android:progressTint="@color/eleven_accent" />
 
                         <TextView
                             android:id="@+id/download_speed"
@@ -311,8 +311,8 @@
                             android:layout_weight="1"
                             android:max="100"
                             android:progress="0"
-                            android:progressBackgroundTint="#35566C"
-                            android:progressTint="#65BDEB" />
+                            android:progressBackgroundTint="@color/eleven_stroke"
+                            android:progressTint="@color/eleven_accent" />
 
                         <TextView
                             android:id="@+id/upload_speed"
