@@ -65,4 +65,8 @@
     <color name="eleven_surface">#141418</color>
     <color name="eleven_surface_raised">#1C1B20</color>
     <color name="eleven_stroke">#302D33</color>
+    <color name="elev_background">#09090B</color>
+    <color name="elev_red">#F05A66</color>
+    <color name="elev_text_primary">#F2EFF0</color>
+    <color name="elev_text_muted">#9B9296</color>
 </resources>
