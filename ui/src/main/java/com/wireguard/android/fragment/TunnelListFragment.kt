@@ -306,7 +306,7 @@ class TunnelListFragment : BaseFragment() {
                     try {
                         val result = XraySubscriptionImporter.addSubscription(subscriptionName, subscriptionUrl)
                         renderXrayProfiles()
-                showSnackbar(getString(R.string.v2ray_subscription_added, result.added, result.total))
+                        showSnackbar(getString(R.string.v2ray_subscription_added, result.added, result.total))
                     } catch (xrayError: Exception) {
                         // Preserve support for existing WireGuard .conf subscription providers.
                         try {
@@ -338,6 +338,7 @@ class TunnelListFragment : BaseFragment() {
                 } else {
                     XraySubscriptionImporter.importSingleLinks(text)
                 }
+                renderXrayProfiles()
                 showSnackbar(getString(R.string.v2ray_subscription_added, result.added, result.total))
             } catch (error: Exception) {
                 Log.e(TAG, "V2Ray clipboard import failed", error)
