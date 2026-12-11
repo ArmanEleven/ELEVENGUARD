@@ -117,6 +117,11 @@ class TunnelListFragment : BaseFragment() {
     ): View? {
         super.onCreateView(inflater, container, savedInstanceState)
         binding = TunnelListFragmentBinding.inflate(inflater, container, false)
+        if (arguments?.getBoolean(ARG_SERVERS_ONLY, false) == true) {
+            binding?.protocolFilters?.visibility = View.GONE
+            binding?.connectionCard?.visibility = View.GONE
+            binding?.savedConfigsTitle?.text = "ALL SERVERS"
+        }
         val bottomSheet = AddTunnelsSheet()
         binding?.apply {
             slideToConnect.setConnected(selectedTunnel?.state == Tunnel.State.UP)
@@ -511,7 +516,14 @@ class TunnelListFragment : BaseFragment() {
     }
 
     companion object {
+        private const val ARG_SERVERS_ONLY = "arg_servers_only"
         private const val CHECKED_ITEMS = "CHECKED_ITEMS"
+
+        fun newInstance(serversOnly: Boolean): TunnelListFragment {
+            return TunnelListFragment().apply {
+                arguments = Bundle().apply { putBoolean(ARG_SERVERS_ONLY, serversOnly) }
+            }
+        }
         private const val TAG = "WireGuard/TunnelListFragment"
     }
 }
