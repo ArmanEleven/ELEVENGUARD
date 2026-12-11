@@ -162,7 +162,7 @@
                     android:layout_marginTop="8dp"
                     android:enabled="@{tunnel != null}"
                     android:onClick="@{fragment::toggleConnection}"
-                    android:text="@{tunnel != null && tunnel.state == State.UP ? @string/disconnect : @string/connect}"
+                    android:text="@{tunnel != null &amp;&amp; tunnel.state == State.UP ? @string/disconnect : @string/connect}"
                     android:textAllCaps="false"
                     android:textColor="@android:color/white"
                     android:textSize="15sp"
