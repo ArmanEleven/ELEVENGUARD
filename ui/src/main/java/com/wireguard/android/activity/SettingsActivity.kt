@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
+import androidx.preference.ListPreference
 import androidx.preference.PreferenceFragmentCompat
 import com.wireguard.android.Application
 import com.wireguard.android.QuickTileService
@@ -60,16 +61,27 @@ class SettingsActivity : AppCompatActivity() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, key: String?) {
             preferenceManager.preferenceDataStore = PreferencesPreferenceDataStore(lifecycleScope, Application.getPreferencesDataStore())
             addPreferencesFromResource(R.xml.preferences)
-            preferenceScreen.initialExpandedChildrenCount = 5
+
+            val appearance = ListPreference(requireContext()).apply {
+                key = "eleven_theme_mode"
+                title = "Appearance"
+                entries = arrayOf("Follow system", "Light", "Dark")
+                entryValues = arrayOf("system", "light", "dark")
+                summary = "%s"
+                setDefaultValue("dark")
+                order = -1
+            }
+            preferenceScreen.addPreference(appearance)
+            preferenceScreen.initialExpandedChildrenCount = 6
 
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || QuickTileService.isAdded) {
                 val quickTile = preferenceManager.findPreference<Preference>("quick_tile")
                 quickTile?.parent?.removePreference(quickTile)
                 --preferenceScreen.initialExpandedChildrenCount
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val darkTheme = preferenceManager.findPreference<Preference>("dark_theme")
-                darkTheme?.parent?.removePreference(darkTheme)
+            val legacyDarkTheme = preferenceManager.findPreference<Preference>("dark_theme")
+            if (legacyDarkTheme != null) {
+                legacyDarkTheme.parent?.removePreference(legacyDarkTheme)
                 --preferenceScreen.initialExpandedChildrenCount
             }
             if (AdminKnobs.disableConfigExport) {
