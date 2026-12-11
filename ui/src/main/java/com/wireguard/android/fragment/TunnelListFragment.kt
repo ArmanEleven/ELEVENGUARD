@@ -190,6 +190,9 @@ class TunnelListFragment : BaseFragment() {
                         actionModeListener.toggleItemChecked(position)
                     }
                 }
+                binding.tunnelDetailsButton.setOnClickListener {
+                    (activity as? com.wireguard.android.activity.MainActivity)?.showTunnelDetails(item)
+                }
                 binding.root.setOnLongClickListener {
                     actionModeListener.toggleItemChecked(position)
                     true
