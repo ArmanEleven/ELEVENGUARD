@@ -63,6 +63,9 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         supportFragmentManager.addOnBackStackChangedListener(this)
         backPressedCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
         onBackStackChanged()
+        findViewById<View>(R.id.header_add_button).setOnClickListener {
+            findViewById<View?>(R.id.create_fab)?.performClick()
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
