@@ -74,7 +74,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private fun updateHomeStats() {
         lifecycleScope.launch {
             val tunnels = Application.getTunnelManager().getTunnels()
-            val tunnel = selectedTunnel ?: tunnels.values.firstOrNull()
+            val tunnel = selectedTunnel ?: tunnels.firstOrNull()
             val name = findViewById<TextView>(R.id.selected_config_name)
             val status = findViewById<TextView>(R.id.status_value)
             val upload = findViewById<TextView>(R.id.upload_value)
