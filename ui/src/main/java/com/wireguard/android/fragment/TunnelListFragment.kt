@@ -5,6 +5,8 @@
 package com.wireguard.android.fragment
 
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.res.Resources
 import android.os.Bundle
 import android.util.Log
@@ -134,6 +136,13 @@ class TunnelListFragment : BaseFragment() {
                 }
                 bottomSheet.showNow(childFragmentManager, "BOTTOM_SHEET")
             }
+            configAddButton.setOnClickListener { createFab.performClick() }
+            scanButton.setOnClickListener {
+                qrImportResultLauncher.launch(
+                    ScanOptions().setOrientationLocked(false).setBeepEnabled(false)
+                        .setPrompt(getString(R.string.qr_code_hint))
+                )
+            }
             executePendingBindings()
             snackbarUpdateShower.attach(mainContainer, createFab)
         }
@@ -193,6 +202,38 @@ class TunnelListFragment : BaseFragment() {
                 binding.root.setOnLongClickListener {
                     actionModeListener.toggleItemChecked(position)
                     true
+                }
+                binding.editConfigButton.setOnClickListener {
+                    selectedTunnel = item
+                    Toast.makeText(requireContext(), "برای ویرایش، کانفیگ انتخاب‌شده را باز کن", Toast.LENGTH_SHORT).show()
+                }
+                binding.shareConfigButton.setOnClickListener {
+                    lifecycleScope.launch {
+                        try {
+                            val configText = item.getConfigAsync().toString()
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, configText)
+                            }
+                            startActivity(Intent.createChooser(shareIntent, item.name))
+                        } catch (error: Exception) {
+                            showSnackbar(getString(R.string.generic_error, error.message ?: "share"))
+                        }
+                    }
+                }
+                binding.deleteConfigButton.setOnClickListener {
+                    AlertDialog.Builder(requireContext())
+                        .setMessage("Delete ${item.name}?")
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.delete) { _, _ ->
+                            lifecycleScope.launch {
+                                try {
+                                    item.deleteAsync()
+                                } catch (error: Exception) {
+                                    showSnackbar(getString(R.string.generic_error, error.message ?: "delete"))
+                                }
+                            }
+                        }.show()
                 }
                 if (actionMode != null)
                     (binding.root as MultiselectableRelativeLayout).setMultiSelected(actionModeListener.checkedItems.contains(position))
