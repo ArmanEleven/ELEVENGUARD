@@ -35,6 +35,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private var isTwoPaneLayout = false
     private var backPressedCallback: OnBackPressedCallback? = null
     private var showingConfigs = false
+    private var connectionChangeInProgress = false
 
     private fun handleBackPressed() {
         if (showingConfigs) {
@@ -92,6 +93,8 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             val connected = tunnel.state == Tunnel.State.UP
             status.text = if (connected) "Connected" else "Disconnected"
             duration.text = if (connected) "Active" else "--:--"
+            findViewById<View>(R.id.power_button).contentDescription =
+                if (connected) "Disconnect VPN" else "Connect VPN"
             if (connected) {
                 try {
                     val stats = tunnel.getStatisticsAsync()
@@ -121,20 +124,32 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     }
 
     private fun toggleConnection() {
+        if (connectionChangeInProgress) return
+        connectionChangeInProgress = true
+        val button = findViewById<View>(R.id.power_button)
+        button.isEnabled = false
+        button.alpha = 0.62f
+
         lifecycleScope.launch {
-            val tunnels = Application.getTunnelManager().getTunnels()
-            val tunnel = selectedTunnel ?: tunnels.firstOrNull()
-            if (tunnel == null) {
-                Toast.makeText(this@MainActivity, "Add a configuration first", Toast.LENGTH_SHORT).show()
-                showConfigs()
-                return@launch
-            }
             try {
+                val tunnels = Application.getTunnelManager().getTunnels()
+                val tunnel = selectedTunnel ?: tunnels.firstOrNull()
+                if (tunnel == null) {
+                    Toast.makeText(this@MainActivity, "Add a configuration first", Toast.LENGTH_SHORT).show()
+                    showConfigs()
+                    return@launch
+                }
+
                 val target = if (tunnel.state == Tunnel.State.UP) Tunnel.State.DOWN else Tunnel.State.UP
                 tunnel.setStateAsync(target)
                 updateHomeStats()
             } catch (error: Exception) {
                 Toast.makeText(this@MainActivity, error.message ?: "Connection failed", Toast.LENGTH_LONG).show()
+            } finally {
+                connectionChangeInProgress = false
+                button.isEnabled = true
+                button.alpha = 1f
+                if (!showingConfigs) updateHomeStats()
             }
         }
     }
