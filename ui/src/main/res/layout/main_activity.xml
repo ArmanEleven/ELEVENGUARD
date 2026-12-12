@@ -50,7 +50,7 @@
                     android:paddingEnd="14dp"
                     android:text="♛  Upgrade"
                     android:textColor="#F5F7F7"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -69,20 +69,20 @@
                     android:paddingEnd="12dp"
                     android:text="➤  Community"
                     android:textColor="#FFFFFF"
-                    android:textSize="15sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/routing_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
+                    android:layout_height="42dp"
                     android:layout_marginStart="10dp"
                     android:background="@drawable/v2box_outline_button"
                     android:gravity="center"
-                    android:paddingStart="18dp"
-                    android:paddingEnd="18dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:text="Routing"
                     android:textColor="#8ADBE8"
-                    android:textSize="15sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -185,7 +185,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="Smart Connect"
                                 android:textColor="#FFFFFF"
-                                android:textSize="17sp" />
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -243,7 +243,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="Proxiten VPN"
                                 android:textColor="#FFFFFF"
-                                android:textSize="14sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
 
                             <TextView
@@ -252,12 +252,12 @@
                                 android:layout_marginTop="4dp"
                                 android:text="Fast, Free &amp; Secure VPN"
                                 android:textColor="#929296"
-                                android:textSize="14sp" />
+                                android:textSize="12sp" />
                         </LinearLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="52dp"
+                            android:layout_height="40dp"
                             android:background="@drawable/v2box_get_bg"
                             android:gravity="center"
                             android:paddingStart="16dp"
@@ -297,7 +297,7 @@
                 android:paddingStart="24dp"
                 android:text="HTTP: --ms"
                 android:textColor="#EAF5F3"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -316,7 +316,7 @@
                     android:orientation="vertical">
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⌂" android:textColor="#62D6E7" android:textSize="25sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Home" android:textColor="#62D6E7" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Home" android:textColor="#62D6E7" android:textSize="13sp" android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -328,7 +328,7 @@
                     android:orientation="vertical">
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="‹›" android:textColor="#A8A8AC" android:textSize="23sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Configs" android:textColor="#A8A8AC" android:textSize="16sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Configs" android:textColor="#A8A8AC" android:textSize="13sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -339,8 +339,8 @@
                     android:gravity="center"
                     android:orientation="vertical">
 
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⬢" android:textColor="#A8A8AC" android:textSize="27sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="#A8A8AC" android:textSize="16sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⬢" android:textColor="#A8A8AC" android:textSize="23sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="#A8A8AC" android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
