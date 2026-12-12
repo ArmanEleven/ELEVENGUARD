@@ -74,7 +74,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         findViewById<View>(R.id.home_header).visibility = View.GONE
         findViewById<View>(R.id.home_content).visibility = View.GONE
         findViewById<View>(R.id.list_detail_container).visibility = View.VISIBLE
-        findViewById<View>(R.id.power_button).visibility = View.GONE
+        findViewById<View>(R.id.power_button).visibility = View.VISIBLE
         animateNavSelection(1)
     }
 
@@ -325,6 +325,8 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         val backStackEntries = fragmentManager.backStackEntryCount
         if (newTunnel == null) {
             fragmentManager.popBackStackImmediate(0, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        } else if (showingConfigs) {
+            // In Configs, tapping a row selects it without opening the detail screen.
         } else if (backStackEntries == 2) {
             fragmentManager.popBackStackImmediate()
         } else if (backStackEntries == 0) {
