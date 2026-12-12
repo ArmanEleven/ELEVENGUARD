@@ -14,6 +14,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.HapticFeedbackConstants
 import android.view.animation.OvershootInterpolator
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -80,20 +81,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private fun dp(value: Int): Float = value * resources.displayMetrics.density
 
     private fun animateNavSelection(index: Int) {
-        val nav = findViewById<View>(R.id.nav_bar)
-        val indicator = findViewById<View>(R.id.nav_indicator)
-        nav.post {
-            val segment = nav.width / 3f
-            val params = indicator.layoutParams
-            params.width = (segment - dp(12)).toInt()
-            indicator.layoutParams = params
-            indicator.animate().cancel()
-            indicator.animate()
-                .translationX(segment * index + dp(6))
-                .setDuration(420)
-                .setInterpolator(OvershootInterpolator(0.72f))
-                .start()
-        }
+
         val muted = Color.parseColor("#A8A8AC")
         val active = Color.parseColor("#62D6E7")
         listOf(R.id.nav_home_label, R.id.nav_configs_label, R.id.nav_settings_label)
@@ -102,8 +90,8 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             }
         listOf(R.id.nav_home_icon, R.id.nav_configs_icon, R.id.nav_settings_icon)
             .forEachIndexed { i, id ->
-                val icon = findViewById<TextView>(id)
-                icon.setTextColor(if (i == index) active else muted)
+                val icon = findViewById<ImageView>(id)
+                icon.setColorFilter(if (i == index) active else muted)
                 icon.animate().cancel()
                 icon.animate()
                     .scaleX(if (i == index) 1.12f else 1f)
@@ -117,7 +105,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private fun checkHttpPing() {
         if (pingCheckInProgress) return
         val tunnel = selectedTunnel
-        val pingView = findViewById<TextView>(R.id.ping_status)
+        val pingView = findViewById<TextView>(R.id.connection_message)
         if (tunnel == null) {
             pingView.text = "یک کانفیگ انتخاب کن"
             showConfigs()
@@ -249,7 +237,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
                 connectionPulse.cancel()
                 button.isEnabled = true
                 button.alpha = 1f
-                button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#079ED0"))
+                button.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (selectedTunnel?.state == Tunnel.State.UP) "#009FC7" else "#48484A"))
                 button.animate().scaleX(1f).scaleY(1f).setDuration(220)
                     .setInterpolator(OvershootInterpolator(0.7f)).start()
                 if (!showingConfigs) updateHomeStats()
