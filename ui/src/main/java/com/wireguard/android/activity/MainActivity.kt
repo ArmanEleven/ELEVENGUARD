@@ -22,7 +22,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
-import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.fragment.TunnelDetailFragment
@@ -147,7 +146,6 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
     private fun updateHomeStats() {
         lifecycleScope.launch {
-            val tunnels = Application.getTunnelManager().getTunnels()
             val tunnel = selectedTunnel
             val name = findViewById<TextView>(R.id.selected_config_name)
             val status = findViewById<TextView>(R.id.status_value)
