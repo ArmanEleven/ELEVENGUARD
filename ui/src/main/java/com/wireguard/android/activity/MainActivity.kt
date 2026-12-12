@@ -123,7 +123,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private fun toggleConnection() {
         lifecycleScope.launch {
             val tunnels = Application.getTunnelManager().getTunnels()
-            val tunnel = selectedTunnel ?: tunnels.values.firstOrNull()
+            val tunnel = selectedTunnel ?: tunnels.firstOrNull()
             if (tunnel == null) {
                 Toast.makeText(this@MainActivity, "Add a configuration first", Toast.LENGTH_SHORT).show()
                 showConfigs()
