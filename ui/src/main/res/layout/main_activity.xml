@@ -223,47 +223,35 @@
                 android:visibility="gone" />
         </FrameLayout>
 
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/bottom_panel"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="154dp"
             android:layout_marginStart="10dp"
             android:layout_marginEnd="10dp"
-            android:layout_marginBottom="5dp"
-            android:background="@android:color/transparent"
-            android:orientation="vertical">
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/v2box_connection_panel">
 
             <TextView
-                android:id="@+id/ping_status"
-                android:layout_width="148dp"
-                android:layout_height="38dp"
-                android:layout_gravity="start|center_vertical"
-                android:layout_marginStart="8dp"
-                android:layout_marginBottom="3dp"
-                android:background="@drawable/v2box_ping_bg"
-                android:gravity="center"
-                android:paddingStart="9dp"
-                android:paddingEnd="9dp"
-                android:singleLine="true"
+                android:id="@+id/connection_message"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="22dp"
                 android:ellipsize="end"
-                android:text="یک کانفیگ انتخاب کن"
-                android:textColor="#F2F2F4"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:maxLines="1"
+                android:text="آماده اتصال"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="medium" />
 
             <FrameLayout
                 android:id="@+id/nav_bar"
                 android:layout_width="match_parent"
-                android:layout_height="62dp"
-                android:background="@drawable/v2box_nav_pill">
-
-                <View
-                    android:id="@+id/nav_indicator"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/v2box_nav_indicator" />
+                android:layout_height="82dp"
+                android:layout_gravity="bottom"
+                android:layout_marginBottom="13dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -271,25 +259,94 @@
                     android:gravity="center"
                     android:orientation="horizontal">
 
-                    <LinearLayout android:id="@+id/nav_home" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                        <TextView android:id="@+id/nav_home_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⌂" android:textColor="#62D6E7" android:textSize="22sp" />
-                        <TextView android:id="@+id/nav_home_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Home" android:textColor="#62D6E7" android:textSize="11sp" android:textStyle="bold" />
+                    <LinearLayout
+                        android:id="@+id/nav_home"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+                        <ImageView
+                            android:id="@+id/nav_home_icon"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:src="@drawable/ic_nav_home"
+                            android:tint="#62D6E7" />
+                        <TextView
+                            android:id="@+id/nav_home_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Home"
+                            android:textColor="#62D6E7"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
-                    <LinearLayout android:id="@+id/nav_configs" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                        <TextView android:id="@+id/nav_configs_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="‹›" android:textColor="#A8A8AC" android:textSize="20sp" />
-                        <TextView android:id="@+id/nav_configs_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Configs" android:textColor="#A8A8AC" android:textSize="11sp" />
+                    <LinearLayout
+                        android:id="@+id/nav_configs"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+                        <ImageView
+                            android:id="@+id/nav_configs_icon"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:src="@drawable/ic_nav_configs"
+                            android:tint="#9A9A9E" />
+                        <TextView
+                            android:id="@+id/nav_configs_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Configs"
+                            android:textColor="#9A9A9E"
+                            android:textSize="14sp" />
                     </LinearLayout>
 
-                    <LinearLayout android:id="@+id/nav_settings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                        <TextView android:id="@+id/nav_settings_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⬢" android:textColor="#A8A8AC" android:textSize="20sp" />
-                        <TextView android:id="@+id/nav_settings_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="#A8A8AC" android:textSize="11sp" />
+                    <LinearLayout
+                        android:id="@+id/nav_settings"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+                        <ImageView
+                            android:id="@+id/nav_settings_icon"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:src="@drawable/ic_nav_settings"
+                            android:tint="#9A9A9E" />
+                        <TextView
+                            android:id="@+id/nav_settings_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Settings"
+                            android:textColor="#9A9A9E"
+                            android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
             </FrameLayout>
-        </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/power_button"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="42dp"
+        android:layout_marginBottom="114dp"
+        android:contentDescription="Connect or disconnect VPN"
+        android:src="@drawable/ic_power"
+        app:backgroundTint="#48484A"
+        app:elevation="3dp"
+        app:fabCustomSize="76dp"
+        app:maxImageSize="38dp"
+        app:tint="#D8D8DC" />
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/power_button"
         android:layout_width="60dp"
