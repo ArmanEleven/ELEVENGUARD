@@ -20,9 +20,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="14dp"
-            android:paddingTop="6dp"
+            android:paddingTop="2dp"
             android:paddingEnd="14dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -36,53 +36,53 @@
                     android:layout_weight="1"
                     android:text="V2BOX"
                     android:textColor="#FFFFFF"
-                    android:textSize="20sp"
+                    android:textSize="19sp"
                     android:textStyle="normal" />
 
                 <TextView
                     android:id="@+id/upgrade_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="32dp"
                     android:background="@drawable/v2box_upgrade_bg"
-                    android:drawablePadding="9dp"
+                    android:drawablePadding="8dp"
                     android:gravity="center"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:text="♛  Upgrade"
                     android:textColor="#F5F7F7"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="5dp"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/community_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:background="@drawable/v2box_outline_button"
                     android:gravity="center"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
                     android:text="➤  Community"
                     android:textColor="#FFFFFF"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/routing_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
-                    android:layout_marginStart="10dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="8dp"
                     android:background="@drawable/v2box_outline_button"
                     android:gravity="center"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
                     android:text="Routing"
                     android:textColor="#8ADBE8"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -97,7 +97,7 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:fillViewport="true"
-                android:paddingBottom="8dp">
+                android:paddingBottom="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -111,24 +111,24 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/v2box_card_bg"
                         android:orientation="vertical"
-                        android:paddingStart="16dp"
-                        android:paddingTop="6dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="6dp">
+                        android:paddingStart="14dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="4dp">
 
                         <LinearLayout
                             android:id="@+id/selected_config_row"
                             android:layout_width="match_parent"
-                            android:layout_height="44dp"
+                            android:layout_height="40dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="32dp"
+                                android:layout_width="30dp"
                                 android:layout_height="wrap_content"
                                 android:text="⚿"
                                 android:textColor="#FFFFFF"
-                                android:textSize="24sp" />
+                                android:textSize="22sp" />
 
                             <TextView
                                 android:id="@+id/selected_config_name"
@@ -137,16 +137,16 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="☆ 🇹🇷 Istanbul → 🇮🇷"
+                                android:text="یک کانفیگ انتخاب کن"
                                 android:textColor="#FFFFFF"
-                                android:textSize="17sp" />
+                                android:textSize="15sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="›"
                                 android:textColor="#A7A7AA"
-                                android:textSize="32sp" />
+                                android:textSize="29sp" />
                         </LinearLayout>
 
                         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#39393B" />
@@ -155,45 +155,45 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:paddingTop="2dp">
+                            android:paddingTop="1dp">
 
                             <include layout="@layout/v2box_stat_duration" />
-                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="30dp" android:background="#39393B" />
+                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="28dp" android:background="#39393B" />
                             <include layout="@layout/v2box_stat_upload" />
-                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="30dp" android:background="#39393B" />
+                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="28dp" android:background="#39393B" />
                             <include layout="@layout/v2box_stat_download" />
-                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="30dp" android:background="#39393B" />
+                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="28dp" android:background="#39393B" />
                             <include layout="@layout/v2box_stat_status" />
-                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="30dp" android:background="#39393B" />
+                            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="28dp" android:background="#39393B" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="44dp"
+                            android:layout_height="40dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="32dp"
+                                android:layout_width="30dp"
                                 android:layout_height="wrap_content"
                                 android:text="ϟ"
                                 android:textColor="#FFFFFF"
-                                android:textSize="29sp" />
+                                android:textSize="26sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Smart Connect"
                                 android:textColor="#FFFFFF"
-                                android:textSize="16sp" />
+                                android:textSize="15sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
+                                android:layout_marginStart="7dp"
                                 android:text="ⓘ"
                                 android:textColor="#A7A7AA"
-                                android:textSize="19sp" />
+                                android:textSize="17sp" />
 
                             <View
                                 android:layout_width="0dp"
@@ -211,8 +211,6 @@
                                 android:trackTint="#555559" />
                         </LinearLayout>
                     </LinearLayout>
-
-                    
                 </LinearLayout>
             </ScrollView>
 
@@ -229,57 +227,63 @@
             android:id="@+id/bottom_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="6dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
             android:background="@android:color/transparent"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/ping_status"
-                android:layout_width="164dp"
-                android:layout_height="42dp"
+                android:layout_width="148dp"
+                android:layout_height="38dp"
                 android:layout_gravity="start|center_vertical"
                 android:layout_marginStart="8dp"
+                android:layout_marginBottom="3dp"
                 android:background="@drawable/v2box_ping_bg"
                 android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
                 android:singleLine="true"
                 android:ellipsize="end"
                 android:text="یک کانفیگ انتخاب کن"
                 android:textColor="#F2F2F4"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <FrameLayout
                 android:id="@+id/nav_bar"
                 android:layout_width="match_parent"
-                android:layout_height="70dp"
+                android:layout_height="62dp"
                 android:background="@drawable/v2box_nav_pill">
+
                 <View
                     android:id="@+id/nav_indicator"
                     android:layout_width="0dp"
-                    android:layout_height="58dp"
+                    android:layout_height="50dp"
                     android:layout_gravity="start|center_vertical"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/v2box_nav_indicator" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:orientation="horizontal">
+
                     <LinearLayout android:id="@+id/nav_home" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                        <TextView android:id="@+id/nav_home_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⌂" android:textColor="#62D6E7" android:textSize="24sp" />
-                        <TextView android:id="@+id/nav_home_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Home" android:textColor="#62D6E7" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/nav_home_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⌂" android:textColor="#62D6E7" android:textSize="22sp" />
+                        <TextView android:id="@+id/nav_home_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Home" android:textColor="#62D6E7" android:textSize="11sp" android:textStyle="bold" />
                     </LinearLayout>
+
                     <LinearLayout android:id="@+id/nav_configs" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                        <TextView android:id="@+id/nav_configs_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="‹›" android:textColor="#A8A8AC" android:textSize="22sp" />
-                        <TextView android:id="@+id/nav_configs_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Configs" android:textColor="#A8A8AC" android:textSize="12sp" />
+                        <TextView android:id="@+id/nav_configs_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="‹›" android:textColor="#A8A8AC" android:textSize="20sp" />
+                        <TextView android:id="@+id/nav_configs_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Configs" android:textColor="#A8A8AC" android:textSize="11sp" />
                     </LinearLayout>
+
                     <LinearLayout android:id="@+id/nav_settings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                        <TextView android:id="@+id/nav_settings_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⬢" android:textColor="#A8A8AC" android:textSize="22sp" />
-                        <TextView android:id="@+id/nav_settings_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="#A8A8AC" android:textSize="12sp" />
+                        <TextView android:id="@+id/nav_settings_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⬢" android:textColor="#A8A8AC" android:textSize="20sp" />
+                        <TextView android:id="@+id/nav_settings_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="#A8A8AC" android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
             </FrameLayout>
@@ -288,17 +292,17 @@
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/power_button"
-        android:layout_width="62dp"
-        android:layout_height="62dp"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
         android:layout_gravity="bottom|end"
-        android:layout_marginEnd="34dp"
-        android:layout_marginBottom="92dp"
+        android:layout_marginEnd="30dp"
+        android:layout_marginBottom="82dp"
         android:contentDescription="Connect or disconnect VPN"
         android:src="@drawable/ic_power"
         app:backgroundTint="#079ED0"
         app:elevation="6dp"
-        app:fabCustomSize="62dp"
-        app:maxImageSize="32dp"
+        app:fabCustomSize="60dp"
+        app:maxImageSize="30dp"
         app:tint="#FFFFFF" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
