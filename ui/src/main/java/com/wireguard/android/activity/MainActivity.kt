@@ -151,7 +151,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             val duration = findViewById<TextView>(R.id.duration_value)
             if (tunnel == null) {
                 name.text = "یک کانفیگ انتخاب کن"
-                findViewById<TextView>(R.id.ping_status).text = "یک کانفیگ انتخاب کن"
+                findViewById<TextView>(R.id.connection_message).text = "یک کانفیگ انتخاب کن"
                 status.text = "Disconnected"
                 upload.text = "0 B"
                 download.text = "0 B"
@@ -161,11 +161,17 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             name.text = tunnel.name
             val connected = tunnel.state == Tunnel.State.UP
             status.text = if (connected) "Connected" else "Disconnected"
-            findViewById<TextView>(R.id.ping_status).text =
+            findViewById<TextView>(R.id.connection_message).text =
                 if (connected) "برای دیدن پینگ ضربه بزن" else "آماده اتصال"
             duration.text = if (connected) "Active" else "--:--"
             findViewById<View>(R.id.power_button).contentDescription =
                 if (connected) "Disconnect VPN" else "Connect VPN"
+            findViewById<View>(R.id.power_button).backgroundTintList = ColorStateList.valueOf(
+                Color.parseColor(if (connected) "#009FC7" else "#48484A")
+            )
+            findViewById<ImageView>(R.id.power_button).imageTintList = ColorStateList.valueOf(
+                Color.parseColor(if (connected) "#FFFFFF" else "#D8D8DC")
+            )
             if (connected) {
                 try {
                     val stats = tunnel.getStatisticsAsync()
@@ -217,7 +223,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             try {
                 val tunnel = selectedTunnel
                 if (tunnel == null) {
-                    findViewById<TextView>(R.id.ping_status).text = "یک کانفیگ انتخاب کن"
+                    findViewById<TextView>(R.id.connection_message).text = "یک کانفیگ انتخاب کن"
                     Toast.makeText(this@MainActivity, "Select a configuration first", Toast.LENGTH_SHORT).show()
                     showConfigs()
                     return@launch
@@ -268,7 +274,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             animateNavSelection(2)
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        findViewById<TextView>(R.id.ping_status).setOnClickListener { checkHttpPing() }
+        findViewById<TextView>(R.id.connection_message).setOnClickListener { checkHttpPing() }
         findViewById<View>(R.id.selected_config_row).setOnClickListener { showConfigs() }
         findViewById<View>(R.id.power_button).setOnClickListener { toggleConnection() }
         findViewById<View>(R.id.routing_button).setOnClickListener {
