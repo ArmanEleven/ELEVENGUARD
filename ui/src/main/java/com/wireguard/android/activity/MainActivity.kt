@@ -5,10 +5,14 @@
 package com.wireguard.android.activity
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.HapticFeedbackConstants
+import android.view.animation.OvershootInterpolator
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -24,7 +28,9 @@ import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.fragment.TunnelDetailFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
 import com.wireguard.android.model.ObservableTunnel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Main entry point. Home is the V2Box-inspired connection dashboard; Configs keeps
@@ -36,6 +42,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private var backPressedCallback: OnBackPressedCallback? = null
     private var showingConfigs = false
     private var connectionChangeInProgress = false
+    private var pingCheckInProgress = false
 
     private fun handleBackPressed() {
         if (showingConfigs) {
@@ -57,8 +64,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         findViewById<View>(R.id.home_content).visibility = View.VISIBLE
         findViewById<View>(R.id.list_detail_container).visibility = View.GONE
         findViewById<View>(R.id.power_button).visibility = View.VISIBLE
-        findViewById<View>(R.id.nav_home).alpha = 1f
-        findViewById<View>(R.id.nav_configs).alpha = 0.55f
+        animateNavSelection(0)
         updateHomeStats()
     }
 
@@ -68,14 +74,81 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         findViewById<View>(R.id.home_content).visibility = View.GONE
         findViewById<View>(R.id.list_detail_container).visibility = View.VISIBLE
         findViewById<View>(R.id.power_button).visibility = View.GONE
-        findViewById<View>(R.id.nav_home).alpha = 0.55f
-        findViewById<View>(R.id.nav_configs).alpha = 1f
+        animateNavSelection(1)
+    }
+
+    private fun dp(value: Int): Float = value * resources.displayMetrics.density
+
+    private fun animateNavSelection(index: Int) {
+        val nav = findViewById<View>(R.id.nav_bar)
+        val indicator = findViewById<View>(R.id.nav_indicator)
+        nav.post {
+            val segment = nav.width / 3f
+            val params = indicator.layoutParams
+            params.width = (segment - dp(12)).toInt()
+            indicator.layoutParams = params
+            indicator.animate().cancel()
+            indicator.animate()
+                .translationX(segment * index + dp(6))
+                .setDuration(420)
+                .setInterpolator(OvershootInterpolator(0.72f))
+                .start()
+        }
+        val muted = Color.parseColor("#A8A8AC")
+        val active = Color.parseColor("#62D6E7")
+        listOf(R.id.nav_home_label, R.id.nav_configs_label, R.id.nav_settings_label)
+            .forEachIndexed { i, id ->
+                findViewById<TextView>(id).setTextColor(if (i == index) active else muted)
+            }
+        listOf(R.id.nav_home_icon, R.id.nav_configs_icon, R.id.nav_settings_icon)
+            .forEachIndexed { i, id ->
+                findViewById<TextView>(id).setTextColor(if (i == index) active else muted)
+            }
+    }
+
+    private fun checkHttpPing() {
+        if (pingCheckInProgress) return
+        val tunnel = selectedTunnel
+        val pingView = findViewById<TextView>(R.id.ping_status)
+        if (tunnel == null) {
+            pingView.text = "یک کانفیگ انتخاب کن"
+            showConfigs()
+            return
+        }
+        if (tunnel.state != Tunnel.State.UP) {
+            pingView.text = "آماده اتصال"
+            return
+        }
+        pingCheckInProgress = true
+        pingView.text = "در حال بررسی پینگ…"
+        lifecycleScope.launch {
+            try {
+                val elapsed = withContext(Dispatchers.IO) {
+                    val connection = (java.net.URL("https://www.google.com/generate_204").openConnection() as java.net.HttpURLConnection)
+                    connection.connectTimeout = 3500
+                    connection.readTimeout = 3500
+                    connection.requestMethod = "GET"
+                    val start = System.nanoTime()
+                    try {
+                        connection.responseCode
+                        (System.nanoTime() - start) / 1_000_000L
+                    } finally {
+                        connection.disconnect()
+                    }
+                }
+                pingView.text = "HTTP: ${elapsed} ms"
+            } catch (_: Exception) {
+                pingView.text = "Ping ناموفق بود"
+            } finally {
+                pingCheckInProgress = false
+            }
+        }
     }
 
     private fun updateHomeStats() {
         lifecycleScope.launch {
             val tunnels = Application.getTunnelManager().getTunnels()
-            val tunnel = selectedTunnel ?: tunnels.firstOrNull()
+            val tunnel = selectedTunnel
             val name = findViewById<TextView>(R.id.selected_config_name)
             val status = findViewById<TextView>(R.id.status_value)
             val upload = findViewById<TextView>(R.id.upload_value)
@@ -83,6 +156,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             val duration = findViewById<TextView>(R.id.duration_value)
             if (tunnel == null) {
                 name.text = "No configuration selected"
+                findViewById<TextView>(R.id.ping_status).text = "یک کانفیگ انتخاب کن"
                 status.text = "Disconnected"
                 upload.text = "0 B"
                 download.text = "0 B"
@@ -92,6 +166,8 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             name.text = tunnel.name
             val connected = tunnel.state == Tunnel.State.UP
             status.text = if (connected) "Connected" else "Disconnected"
+            findViewById<TextView>(R.id.ping_status).text =
+                if (connected) "برای دیدن پینگ ضربه بزن" else "آماده اتصال"
             duration.text = if (connected) "Active" else "--:--"
             findViewById<View>(R.id.power_button).contentDescription =
                 if (connected) "Disconnect VPN" else "Connect VPN"
@@ -128,20 +204,33 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         connectionChangeInProgress = true
         val button = findViewById<View>(R.id.power_button)
         button.isEnabled = false
-        button.alpha = 0.62f
+        button.alpha = 1f
+        button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F59E0B"))
+        button.animate().cancel()
+        button.animate().scaleX(0.88f).scaleY(0.88f).setDuration(110)
+            .withEndAction {
+                button.animate().scaleX(1.06f).scaleY(1.06f).setDuration(150)
+                    .withEndAction {
+                        button.animate().scaleX(1f).scaleY(1f).setDuration(110).start()
+                    }.start()
+            }.start()
 
         lifecycleScope.launch {
             try {
-                val tunnels = Application.getTunnelManager().getTunnels()
-                val tunnel = selectedTunnel ?: tunnels.firstOrNull()
+                val tunnel = selectedTunnel
                 if (tunnel == null) {
-                    Toast.makeText(this@MainActivity, "Add a configuration first", Toast.LENGTH_SHORT).show()
+                    findViewById<TextView>(R.id.ping_status).text = "یک کانفیگ انتخاب کن"
+                    Toast.makeText(this@MainActivity, "Select a configuration first", Toast.LENGTH_SHORT).show()
                     showConfigs()
                     return@launch
                 }
 
                 val target = if (tunnel.state == Tunnel.State.UP) Tunnel.State.DOWN else Tunnel.State.UP
                 tunnel.setStateAsync(target)
+                kotlinx.coroutines.delay(300)
+                if (target == Tunnel.State.UP && tunnel.state == Tunnel.State.UP) {
+                    button.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                }
                 updateHomeStats()
             } catch (error: Exception) {
                 Toast.makeText(this@MainActivity, error.message ?: "Connection failed", Toast.LENGTH_LONG).show()
@@ -149,6 +238,8 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
                 connectionChangeInProgress = false
                 button.isEnabled = true
                 button.alpha = 1f
+                button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#079ED0"))
+                button.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
                 if (!showingConfigs) updateHomeStats()
             }
         }
@@ -174,8 +265,10 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         findViewById<View>(R.id.nav_home).setOnClickListener { showHome() }
         findViewById<View>(R.id.nav_configs).setOnClickListener { showConfigs() }
         findViewById<View>(R.id.nav_settings).setOnClickListener {
+            animateNavSelection(2)
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<TextView>(R.id.ping_status).setOnClickListener { checkHttpPing() }
         findViewById<View>(R.id.selected_config_row).setOnClickListener { showConfigs() }
         findViewById<View>(R.id.power_button).setOnClickListener { toggleConnection() }
         findViewById<View>(R.id.routing_button).setOnClickListener {
