@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_activity_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/elev_background"
+    android:background="#000000"
     android:fitsSystemWindows="true"
     tools:context=".activity.MainActivity">
 
@@ -14,14 +15,14 @@
         android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/home_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="22dp"
             android:paddingTop="22dp"
             android:paddingEnd="22dp"
-            android:paddingBottom="18dp"
-            android:background="@drawable/bg_eleven_header">
+            android:paddingBottom="18dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -29,97 +30,329 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/ic_eleven_sticker" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.16"
-                        android:text="ELEVEN"
-                        android:textColor="@color/elev_text_primary"
-                        android:textSize="21sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:letterSpacing="0.12"
-                        android:text="PRIVATE NETWORK"
-                        android:textColor="@color/elev_text_muted"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_eleven_status"
-                    android:gravity="center"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:text="●  READY"
-                    android:textColor="@color/elev_red"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="18dp"
-                android:background="#24FFFFFF" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="YOUR CONNECTIONS"
-                    android:textColor="@color/elev_text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.08" />
+                    android:text="V2BOX"
+                    android:textColor="#FFFFFF"
+                    android:textSize="27sp"
+                    android:textStyle="normal" />
 
                 <TextView
-                    android:id="@+id/header_add_button"
+                    android:id="@+id/upgrade_button"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_eleven_button"
-                    android:clickable="true"
-                    android:focusable="true"
+                    android:layout_height="52dp"
+                    android:background="@drawable/v2box_upgrade_bg"
+                    android:drawablePadding="9dp"
                     android:gravity="center"
                     android:paddingStart="18dp"
                     android:paddingEnd="18dp"
-                    android:text="+  ADD CONFIG"
-                    android:textColor="@android:color/white"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:text="♛  Upgrade"
+                    android:textColor="#F5F7F7"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/community_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/v2box_outline_button"
+                    android:gravity="center"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="➤  Community"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/routing_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="16dp"
+                    android:background="@drawable/v2box_outline_button"
+                    android:gravity="center"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Routing"
+                    android:textColor="#8ADBE8"
+                    android:textSize="15sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/list_detail_container"
-            android:name="com.wireguard.android.fragment.TunnelListFragment"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:tag="LIST" />
+            android:layout_weight="1">
+
+            <ScrollView
+                android:id="@+id/home_content"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true"
+                android:paddingBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/v2box_card_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="28dp"
+                        android:paddingTop="20dp"
+                        android:paddingEnd="28dp"
+                        android:paddingBottom="18dp">
+
+                        <LinearLayout
+                            android:id="@+id/selected_config_row"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="32dp"
+                                android:layout_height="wrap_content"
+                                android:text="⚿"
+                                android:textColor="#FFFFFF"
+                                android:textSize="24sp" />
+
+                            <TextView
+                                android:id="@+id/selected_config_name"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="☆ 🇹🇷 Istanbul → 🇮🇷"
+                                android:textColor="#FFFFFF"
+                                android:textSize="17sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="›"
+                                android:textColor="#A7A7AA"
+                                android:textSize="32sp" />
+                        </LinearLayout>
+
+                        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#39393B" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingTop="2dp">
+
+                            <include layout="@layout/v2box_stat_duration" />
+                            <include layout="@layout/v2box_stat_upload" />
+                            <include layout="@layout/v2box_stat_download" />
+                            <include layout="@layout/v2box_stat_status" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="76dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="32dp"
+                                android:layout_height="wrap_content"
+                                android:text="ϟ"
+                                android:textColor="#FFFFFF"
+                                android:textSize="29sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Smart Connect"
+                                android:textColor="#FFFFFF"
+                                android:textSize="17sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="ⓘ"
+                                android:textColor="#A7A7AA"
+                                android:textSize="19sp" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <Switch
+                                android:id="@+id/smart_connect_switch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:buttonTint="#A7A7AA"
+                                android:checked="false"
+                                android:showText="false"
+                                android:thumbTint="#BDBDBD"
+                                android:trackTint="#555559" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/promo_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="126dp"
+                        android:layout_marginTop="20dp"
+                        android:background="@drawable/v2box_card_bg"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="20dp">
+
+                        <ImageView
+                            android:layout_width="84dp"
+                            android:layout_height="84dp"
+                            android:background="@drawable/v2box_promo_icon_bg"
+                            android:contentDescription="Proxiten VPN"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_eleven_mark"
+                            android:scaleType="centerInside" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="20dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Proxiten VPN"
+                                android:textColor="#FFFFFF"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Fast, Free &amp; Secure VPN"
+                                android:textColor="#929296"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="52dp"
+                            android:background="@drawable/v2box_get_bg"
+                            android:gravity="center"
+                            android:paddingStart="28dp"
+                            android:paddingEnd="28dp"
+                            android:text="Get"
+                            android:textColor="#FFFFFF"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/list_detail_container"
+                android:name="com.wireguard.android.fragment.TunnelListFragment"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:tag="LIST"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/bottom_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/v2box_bottom_panel"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ping_status"
+                android:layout_width="match_parent"
+                android:layout_height="88dp"
+                android:gravity="center_vertical"
+                android:paddingStart="40dp"
+                android:text="HTTP: --ms"
+                android:textColor="#EAF5F3"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="108dp"
+                android:background="#252527"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/nav_home"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⌂" android:textColor="#62D6E7" android:textSize="31sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Home" android:textColor="#62D6E7" android:textSize="16sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/nav_configs"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="‹›" android:textColor="#A8A8AC" android:textSize="27sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Configs" android:textColor="#A8A8AC" android:textSize="16sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/nav_settings"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⬢" android:textColor="#A8A8AC" android:textSize="27sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="#A8A8AC" android:textSize="16sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/power_button"
+        android:layout_width="108dp"
+        android:layout_height="108dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="56dp"
+        android:layout_marginBottom="166dp"
+        android:contentDescription="Connect or disconnect VPN"
+        android:src="@android:drawable/ic_lock_power_off"
+        app:backgroundTint="#079ED0"
+        app:elevation="10dp"
+        app:tint="#FFFFFF" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
