@@ -5,6 +5,7 @@
 package com.wireguard.android.activity
 
 import android.content.Intent
+import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -101,7 +102,15 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             }
         listOf(R.id.nav_home_icon, R.id.nav_configs_icon, R.id.nav_settings_icon)
             .forEachIndexed { i, id ->
-                findViewById<TextView>(id).setTextColor(if (i == index) active else muted)
+                val icon = findViewById<TextView>(id)
+                icon.setTextColor(if (i == index) active else muted)
+                icon.animate().cancel()
+                icon.animate()
+                    .scaleX(if (i == index) 1.12f else 1f)
+                    .scaleY(if (i == index) 1.12f else 1f)
+                    .setDuration(320)
+                    .setInterpolator(OvershootInterpolator(0.8f))
+                    .start()
             }
     }
 
@@ -153,7 +162,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             val download = findViewById<TextView>(R.id.download_value)
             val duration = findViewById<TextView>(R.id.duration_value)
             if (tunnel == null) {
-                name.text = "No configuration selected"
+                name.text = "یک کانفیگ انتخاب کن"
                 findViewById<TextView>(R.id.ping_status).text = "یک کانفیگ انتخاب کن"
                 status.text = "Disconnected"
                 upload.text = "0 B"
@@ -205,13 +214,16 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         button.alpha = 1f
         button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F59E0B"))
         button.animate().cancel()
-        button.animate().scaleX(0.88f).scaleY(0.88f).setDuration(110)
-            .withEndAction {
-                button.animate().scaleX(1.06f).scaleY(1.06f).setDuration(150)
-                    .withEndAction {
-                        button.animate().scaleX(1f).scaleY(1f).setDuration(110).start()
-                    }.start()
-            }.start()
+        val connectionPulse = ValueAnimator.ofFloat(1f, 1.055f, 1f).apply {
+            duration = 720
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { animation ->
+                val scale = animation.animatedValue as Float
+                button.scaleX = scale
+                button.scaleY = scale
+            }
+            start()
+        }
 
         lifecycleScope.launch {
             try {
@@ -234,10 +246,12 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
                 Toast.makeText(this@MainActivity, error.message ?: "Connection failed", Toast.LENGTH_LONG).show()
             } finally {
                 connectionChangeInProgress = false
+                connectionPulse.cancel()
                 button.isEnabled = true
                 button.alpha = 1f
                 button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#079ED0"))
-                button.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
+                button.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                    .setInterpolator(OvershootInterpolator(0.7f)).start()
                 if (!showingConfigs) updateHomeStats()
             }
         }
