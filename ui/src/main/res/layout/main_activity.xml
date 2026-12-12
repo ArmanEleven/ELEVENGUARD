@@ -339,7 +339,7 @@
         android:layout_height="76dp"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="42dp"
-        android:layout_marginBottom="114dp"
+        android:layout_marginBottom="124dp"
         android:contentDescription="Connect or disconnect VPN"
         android:src="@drawable/ic_power"
         app:backgroundTint="#48484A"
