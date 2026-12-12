@@ -336,7 +336,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
                 addToBackStack(null)
             }
         }
-        if (!showingConfigs) updateHomeStats()
+        updateHomeStats()
         return true
     }
 }
