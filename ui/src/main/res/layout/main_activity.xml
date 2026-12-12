@@ -347,19 +347,5 @@
         app:fabCustomSize="76dp"
         app:maxImageSize="38dp"
         app:tint="#D8D8DC" />
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/power_button"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="30dp"
-        android:layout_marginBottom="82dp"
-        android:contentDescription="Connect or disconnect VPN"
-        android:src="@drawable/ic_power"
-        app:backgroundTint="#079ED0"
-        app:elevation="6dp"
-        app:fabCustomSize="60dp"
-        app:maxImageSize="30dp"
-        app:tint="#FFFFFF" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
