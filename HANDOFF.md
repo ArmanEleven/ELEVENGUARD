@@ -9,6 +9,7 @@
 - VLESS share-link parsing and profile persistence exist, including TLS ALPN and allow-insecure fields.
 - The initial VLESS JSON builder supports TCP, WebSocket and gRPC with none/TLS/REALITY validation.
 - WebSocket + REALITY is rejected. Vision is limited to TCP + TLS/REALITY. Unsupported flow values are rejected.
+- VLESS parsing/persistence now also retain gRPC mode and authority; TLS/REALITY SNI falls back to transport host/authority/server as in v2rayNG. TLS fingerprint is omitted when the share link does not supply one.
 - The first builder version did not match the pinned AndroidLibXrayLite TUN template: it used a generic `mtu` key and omitted the TUN name, user level, sniffing, and outbound stats policy.
 - Corrected the TUN inbound to the pinned v2rayNG template shape: `name=xray0`, `MTU=1500`, `userLevel=8`, and HTTP/TLS/QUIC sniffing.
 - Enabled Xray outbound traffic counters with `stats` and `policy.system.statsOutboundUplink/Downlink`.

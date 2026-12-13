@@ -157,6 +157,8 @@ object XrayProfileStore {
         .putNullable("host", host)
         .putNullable("path", path)
         .putNullable("serviceName", serviceName)
+        .putNullable("grpcMode", grpcMode)
+        .putNullable("grpcAuthority", grpcAuthority)
         .putNullable("flow", flow)
         .putNullable("fingerprint", fingerprint)
         .putNullable("publicKey", publicKey)
@@ -184,6 +186,8 @@ object XrayProfileStore {
         host = json.optString("host").takeIf { it.isNotBlank() && it != "null" },
         path = json.optString("path").takeIf { it.isNotBlank() && it != "null" },
         serviceName = json.optString("serviceName").takeIf { it.isNotBlank() && it != "null" },
+        grpcMode = json.optString("grpcMode").takeIf { it.isNotBlank() && it != "null" },
+        grpcAuthority = json.optString("grpcAuthority").takeIf { it.isNotBlank() && it != "null" },
         flow = json.optString("flow").takeIf { it.isNotBlank() && it != "null" },
         fingerprint = json.optString("fingerprint").takeIf { it.isNotBlank() && it != "null" },
         publicKey = json.optString("publicKey").takeIf { it.isNotBlank() && it != "null" },

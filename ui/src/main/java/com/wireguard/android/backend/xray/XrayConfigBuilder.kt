@@ -44,6 +44,9 @@ object XrayConfigBuilder {
         }
         if (transport == "grpc") {
             require(profile.flow.isNullOrBlank()) { "Flow برای gRPC در این مرحله پشتیبانی نمی‌شود." }
+            require(profile.grpcMode.isNullOrBlank() || profile.grpcMode in setOf("gun", "multi")) {
+                "حالت gRPC پشتیبانی نمی‌شود: ${profile.grpcMode}"
+            }
         }
     }
 
@@ -63,8 +66,8 @@ object XrayConfigBuilder {
         when (security) {
             "tls" -> {
                 val tls = JSONObject()
-                    .put("serverName", profile.tlsServerName ?: profile.server)
-                    .put("fingerprint", profile.fingerprint ?: "chrome")
+                    .put("serverName", profile.tlsServerName ?: profile.host ?: profile.grpcAuthority ?: profile.server)
+                    .put("fingerprint", profile.fingerprint)
                     .put("allowInsecure", profile.tlsAllowInsecure)
                 if (profile.alpn.isNotEmpty()) tls.put("alpn", JSONArray(profile.alpn))
                 stream.put("tlsSettings", tls)
@@ -72,8 +75,8 @@ object XrayConfigBuilder {
             "reality" -> stream.put(
                 "realitySettings",
                 JSONObject()
-                    .put("serverName", profile.tlsServerName)
-                    .put("fingerprint", profile.fingerprint ?: "chrome")
+                    .put("serverName", profile.tlsServerName ?: profile.host ?: profile.grpcAuthority ?: profile.server)
+                    .put("fingerprint", profile.fingerprint)
                     .put("publicKey", profile.publicKey)
                     .put("shortId", profile.shortId ?: "")
                     .put("spiderX", profile.spiderX ?: "")
@@ -92,7 +95,8 @@ object XrayConfigBuilder {
                 "grpcSettings",
                 JSONObject()
                     .put("serviceName", profile.serviceName ?: "")
-                    .put("multiMode", false)
+                    .put("authority", profile.grpcAuthority ?: "")
+                    .put("multiMode", profile.grpcMode == "multi")
             )
         }
 
