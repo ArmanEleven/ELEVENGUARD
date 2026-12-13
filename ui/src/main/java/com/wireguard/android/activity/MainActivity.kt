@@ -228,22 +228,32 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             return
         }
 
-        val isConnecting = tunnel.state != Tunnel.State.UP
-        if (isConnecting && Application.getBackend() is GoBackend) {
+        connectionChangeInProgress = true
+        lifecycleScope.launch {
             try {
-                val permissionIntent = GoBackend.VpnService.prepare(this)
-                if (permissionIntent != null) {
-                    connectionChangeInProgress = true
-                    pendingPermissionTunnel = tunnel
-                    vpnPermissionLauncher.launch(permissionIntent)
-                    return
+                val isConnecting = tunnel.state != Tunnel.State.UP
+                val backend = Application.getBackend()
+                if (isConnecting && backend is GoBackend) {
+                    val permissionIntent = GoBackend.VpnService.prepare(this@MainActivity)
+                    if (permissionIntent != null) {
+                        pendingPermissionTunnel = tunnel
+                        vpnPermissionLauncher.launch(permissionIntent)
+                        return@launch
+                    }
                 }
+                connectionChangeInProgress = false
+                startConnectionChange(tunnel)
             } catch (error: Throwable) {
-                Toast.makeText(this, error.message ?: "آماده‌سازی VPN ناموفق بود", Toast.LENGTH_LONG).show()
-                return
+                connectionChangeInProgress = false
+                pendingPermissionTunnel = null
+                Toast.makeText(
+                    this@MainActivity,
+                    error.message ?: "آماده‌سازی VPN ناموفق بود",
+                    Toast.LENGTH_LONG
+                ).show()
+                updateHomeStats()
             }
         }
-        startConnectionChange(tunnel)
     }
 
     private fun startConnectionChange(tunnel: ObservableTunnel) {
