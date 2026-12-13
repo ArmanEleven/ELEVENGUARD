@@ -4,6 +4,7 @@
  */
 package com.wireguard.android.model
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.databinding.BaseObservable
 import androidx.databinding.Bindable
@@ -50,12 +51,22 @@ class ObservableTunnel internal constructor(
     var state = state
         private set
 
+    /** [SystemClock.elapsedRealtime] when this process saw the tunnel come up, or 0 if unknown. */
+    @Volatile
+    var connectedSince = 0L
+        private set
+
     override fun onStateChange(newState: Tunnel.State) {
         onStateChanged(newState)
     }
 
     fun onStateChanged(state: Tunnel.State): Tunnel.State {
-        if (state != Tunnel.State.UP) onStatisticsChanged(null)
+        if (state != Tunnel.State.UP) {
+            onStatisticsChanged(null)
+            connectedSince = 0L
+        } else if (this.state != Tunnel.State.UP) {
+            connectedSince = SystemClock.elapsedRealtime()
+        }
         this.state = state
         notifyPropertyChanged(BR.state)
         return state

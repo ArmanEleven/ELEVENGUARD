@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="69dp"
+    android:layout_marginBottom="6dp"
+    android:layout_marginHorizontal="3dp"
+    android:background="@drawable/eg_row_card"
+    android:focusable="true"
+    android:orientation="horizontal">
+    <FrameLayout
+        android:id="@+id/row_strip"
+        android:layout_width="31dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/eg_row_strip"
+        android:duplicateParentState="true">
+        <TextView
+            android:id="@+id/row_protocol"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:rotation="-90"
+            android:text="WG"
+            android:textSize="11sp" />
+    </FrameLayout>
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/eg_row_body"
+        android:duplicateParentState="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="7dp">
+        <TextView
+            android:id="@+id/row_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/eg_text"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+        <View
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/row_endpoint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/eg_text_muted"
+                android:textDirection="ltr"
+                android:textAlignment="viewStart"
+                android:textSize="11sp" />
+            <TextView
+                android:id="@+id/row_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/eg_ping_badge"
+                android:paddingHorizontal="5dp"
+                android:paddingVertical="1dp"
+                android:textColor="#000000"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_actions"
+        android:layout_width="110dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/eg_row_actions"
+        android:gravity="center"
+        android:orientation="horizontal">
+        <ImageButton
+            android:id="@+id/row_edit"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginHorizontal="1.5dp"
+            android:background="@drawable/eg_circle"
+            android:contentDescription="@string/eg_edit"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_action_edit"
+            app:tint="@color/eg_text" />
+        <ImageButton
+            android:id="@+id/row_share"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginHorizontal="1.5dp"
+            android:background="@drawable/eg_circle"
+            android:contentDescription="@string/eg_share"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_action_share_white"
+            app:tint="@color/eg_text" />
+        <ImageButton
+            android:id="@+id/row_delete"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginHorizontal="1.5dp"
+            android:background="@drawable/eg_circle"
+            android:contentDescription="@string/delete"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_action_delete"
+            app:tint="@color/eg_text" />
+    </LinearLayout>
+</LinearLayout>

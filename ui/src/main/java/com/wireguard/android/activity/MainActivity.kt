@@ -5,128 +5,194 @@
 package com.wireguard.android.activity
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
+import android.transition.TransitionManager
+import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
-import androidx.appcompat.app.ActionBar
-import androidx.fragment.app.FragmentManager
-import androidx.fragment.app.FragmentTransaction
-import androidx.fragment.app.commit
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.wireguard.android.Application
 import com.wireguard.android.R
-import com.wireguard.android.fragment.TunnelDetailFragment
-import com.wireguard.android.fragment.TunnelEditorFragment
+import com.wireguard.android.backend.GoBackend
+import com.wireguard.android.connection.ConnectionState
+import com.wireguard.android.connection.ConnectionViewModel
+import com.wireguard.android.connection.Phase
+import com.wireguard.android.connection.pingText
+import com.wireguard.android.connection.statusText
+import com.wireguard.android.fragment.TunnelListFragment
+import com.wireguard.android.model.ConfigMetadataStore
 import com.wireguard.android.model.ObservableTunnel
+import com.wireguard.android.util.ErrorMessages
+import com.wireguard.android.widget.PowerButton
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
- * CRUD interface for WireGuard tunnels. This activity serves as the main entry point to the
- * WireGuard application, and contains several fragments for listing, viewing details of, and
- * editing the configuration and interface state of WireGuard tunnels.
+ * Hosts Home and Configs, the persistent connection panel and the navigation capsule.
  */
-class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener {
-    private var actionBar: ActionBar? = null
-    private var isTwoPaneLayout = false
-    private var backPressedCallback: OnBackPressedCallback? = null
+class MainActivity : BaseActivity() {
+    private val connection: ConnectionViewModel by viewModels()
+    private lateinit var backCallback: OnBackPressedCallback
+    private var showingConfigs = false
+    private var lastPhase: Phase? = null
 
-    private fun handleBackPressed() {
-        val backStackEntries = supportFragmentManager.backStackEntryCount
-        // If the two-pane layout does not have an editor open, going back should exit the app.
-        if (isTwoPaneLayout && backStackEntries <= 1) {
-            finish()
-            return
+    private val vpnPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) {
+            connection.selected = selectedTunnel
+            connection.toggle()
+        } else {
+            Toast.makeText(this, R.string.eg_permission_needed, Toast.LENGTH_LONG).show()
         }
-
-        if (backStackEntries >= 1)
-            supportFragmentManager.popBackStack()
-
-        // Deselect the current tunnel on navigating back from the detail pane to the one-pane list.
-        if (backStackEntries == 1)
-            selectedTunnel = null
-    }
-
-    override fun onBackStackChanged() {
-        val backStackEntries = supportFragmentManager.backStackEntryCount
-        backPressedCallback?.isEnabled = backStackEntries >= 1
-        if (actionBar == null) return
-        // Do not show the home menu when the two-pane layout is at the detail view (see above).
-        val minBackStackEntries = if (isTwoPaneLayout) 2 else 1
-        actionBar!!.setDisplayHomeAsUpEnabled(backStackEntries >= minBackStackEntries)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.main_activity)
-        actionBar = supportActionBar
-        isTwoPaneLayout = findViewById<View?>(R.id.master_detail_wrapper) != null
-        supportFragmentManager.addOnBackStackChangedListener(this)
-        backPressedCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
-        onBackStackChanged()
-        findViewById<View>(R.id.header_add_button).setOnClickListener {
-            findViewById<View?>(R.id.create_fab)?.performClick()
+
+        backCallback = onBackPressedDispatcher.addCallback(this) { showHome() }
+        findViewById<View>(R.id.nav_home).setOnClickListener { showHome() }
+        findViewById<View>(R.id.nav_configs).setOnClickListener { showConfigs() }
+        findViewById<View>(R.id.nav_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
-    }
+        findViewById<View>(R.id.dock_power).setOnClickListener { onPowerClick() }
+        findViewById<View>(R.id.dock_ping).setOnClickListener { connection.measurePing() }
+        findViewById<View>(R.id.dock_info).setOnClickListener { showConfigs() }
+        showTab(savedInstanceState?.getBoolean(KEY_SHOWING_CONFIGS) == true)
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main_activity, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            android.R.id.home -> {
-                // The back arrow in the action bar should act the same as the back button.
-                onBackPressedDispatcher.onBackPressed()
-                true
-            }
-
-            R.id.menu_action_edit -> {
-                supportFragmentManager.commit {
-                    replace(if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container, TunnelEditorFragment())
-                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                    addToBackStack(null)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { connection.state.collect(::render) }
+                launch {
+                    connection.errors.collect {
+                        Toast.makeText(this@MainActivity, ErrorMessages[it], Toast.LENGTH_LONG).show()
+                    }
                 }
-                true
+                launch {
+                    restoreSelection()
+                    while (isActive) {
+                        dropStaleSelection()
+                        connection.selected = selectedTunnel
+                        connection.refresh()
+                        delay(1000)
+                    }
+                }
             }
-            // This menu item is handled by the editor fragment.
-            R.id.menu_action_save -> false
-            R.id.menu_settings -> {
-                startActivity(Intent(this, SettingsActivity::class.java))
-                true
-            }
-
-            else -> super.onOptionsItemSelected(item)
         }
     }
 
-    override fun onSelectedTunnelChanged(
-        oldTunnel: ObservableTunnel?,
-        newTunnel: ObservableTunnel?
-    ): Boolean {
-        val fragmentManager = supportFragmentManager
-        if (fragmentManager.isStateSaved) {
-            return false
-        }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(KEY_SHOWING_CONFIGS, showingConfigs)
+        super.onSaveInstanceState(outState)
+    }
 
-        val backStackEntries = fragmentManager.backStackEntryCount
-        if (newTunnel == null) {
-            // Clear everything off the back stack (all editors and detail fragments).
-            fragmentManager.popBackStackImmediate(0, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-            return true
-        }
-        if (backStackEntries == 2) {
-            // Pop the editor off the back stack to reveal the detail fragment. Use the immediate
-            // method to avoid the editor picking up the new tunnel while it is still visible.
-            fragmentManager.popBackStackImmediate()
-        } else if (backStackEntries == 0) {
-            // Create and show a new detail fragment.
-            fragmentManager.commit {
-                add(if (isTwoPaneLayout) R.id.detail_container else R.id.list_detail_container, TunnelDetailFragment())
-                setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                addToBackStack(null)
+    fun onPowerClick() {
+        connection.selected = selectedTunnel
+        lifecycleScope.launch {
+            if (selectedTunnel == null && connection.state.value.active == null) {
+                Toast.makeText(this@MainActivity, R.string.eg_select_config, Toast.LENGTH_SHORT).show()
+                showConfigs()
+                return@launch
+            }
+            try {
+                if (connection.willConnect() && Application.getBackend() is GoBackend) {
+                    val permission = GoBackend.VpnService.prepare(this@MainActivity)
+                    if (permission != null) {
+                        vpnPermission.launch(permission)
+                        return@launch
+                    }
+                }
+                connection.toggle()
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, ErrorMessages[e], Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    fun showHome() = showTab(false)
+
+    fun showConfigs() = showTab(true)
+
+    private fun showTab(configs: Boolean) {
+        showingConfigs = configs
+        backCallback.isEnabled = configs
+        if (!configs)
+            (supportFragmentManager.findFragmentById(R.id.configs_container) as? TunnelListFragment)?.clearSelection()
+
+        val root = findViewById<ViewGroup>(R.id.main_activity_container)
+        TransitionManager.beginDelayedTransition(root)
+        findViewById<View>(R.id.home_container).visibility = if (configs) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.configs_container).visibility = if (configs) View.VISIBLE else View.GONE
+
+        styleNavItem(R.id.nav_home, R.id.nav_home_icon, R.id.nav_home_label, !configs)
+        styleNavItem(R.id.nav_configs, R.id.nav_configs_icon, R.id.nav_configs_label, configs)
+        styleNavItem(R.id.nav_settings, R.id.nav_settings_icon, R.id.nav_settings_label, false)
+    }
+
+    private fun styleNavItem(itemId: Int, iconId: Int, labelId: Int, selected: Boolean) {
+        val color = ContextCompat.getColor(this, if (selected) R.color.eg_accent else R.color.eg_text_muted)
+        findViewById<View>(itemId).isSelected = selected
+        findViewById<ImageView>(iconId).setColorFilter(color)
+        findViewById<TextView>(labelId).apply {
+            setTextColor(color)
+        }
+    }
+
+    private suspend fun restoreSelection() {
+        if (selectedTunnel != null) return
+        val manager = Application.getTunnelManager()
+        val tunnels = manager.getTunnels()
+        selectedTunnel = tunnels.firstOrNull { it.state == com.wireguard.android.backend.Tunnel.State.UP }
+            ?: ConfigMetadataStore.lastSelected?.let { tunnels[it] }
+            ?: manager.lastUsedTunnel
+    }
+
+    private suspend fun dropStaleSelection() {
+        val selected = selectedTunnel ?: return
+        if (Application.getTunnelManager().getTunnels().none { it === selected })
+            selectedTunnel = null
+    }
+
+    private fun render(state: ConnectionState) {
+        findViewById<TextView>(R.id.dock_status).text = state.statusText(this)
+        findViewById<TextView>(R.id.dock_ping).apply {
+            visibility = if (state.active != null) View.VISIBLE else View.GONE
+            text = state.pingText(context)
+        }
+        findViewById<PowerButton>(R.id.dock_power).apply {
+            phase = state.phase
+            contentDescription = getString(if (state.active != null) R.string.eg_disconnect else R.string.eg_connect)
+        }
+
+        val wasPending = lastPhase == Phase.CONNECTING || lastPhase == Phase.VERIFYING || lastPhase == Phase.NO_RESPONSE
+        if (state.phase == Phase.CONNECTED && wasPending) {
+            val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK
+            findViewById<View>(R.id.connection_dock).performHapticFeedback(feedback)
+        }
+        lastPhase = state.phase
+    }
+
+    override fun onSelectedTunnelChanged(oldTunnel: ObservableTunnel?, newTunnel: ObservableTunnel?): Boolean {
+        connection.selected = newTunnel
+        if (newTunnel != null) ConfigMetadataStore.lastSelected = newTunnel.name
+        lifecycleScope.launch { connection.refresh() }
         return true
+    }
+
+    private companion object {
+        const val KEY_SHOWING_CONFIGS = "showing_configs"
     }
 }

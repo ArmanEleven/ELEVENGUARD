@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menu_qr" android:title="@string/eg_menu_qr" />
+    <item android:id="@+id/menu_clipboard" android:title="@string/eg_menu_clipboard" />
+    <item android:id="@+id/menu_file" android:title="@string/eg_menu_file" />
+    <item android:id="@+id/menu_subscription" android:title="@string/eg_menu_subscription" />
+    <item android:id="@+id/menu_wireguard" android:title="@string/eg_menu_wireguard" />
+</menu>

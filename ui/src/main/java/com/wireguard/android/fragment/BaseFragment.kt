@@ -21,7 +21,6 @@ import com.wireguard.android.activity.BaseActivity.OnSelectedTunnelChangedListen
 import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.databinding.TunnelDetailFragmentBinding
-import com.wireguard.android.databinding.TunnelListItemBinding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.util.ErrorMessages
 import kotlinx.coroutines.launch
@@ -61,7 +60,6 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
     fun setTunnelState(view: View, checked: Boolean) {
         val tunnel = when (val binding = DataBindingUtil.findBinding<ViewDataBinding>(view)) {
             is TunnelDetailFragmentBinding -> binding.tunnel
-            is TunnelListItemBinding -> binding.item
             else -> return
         } ?: return
         val activity = activity ?: return
@@ -78,7 +76,6 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
                 } catch (e: Throwable) {
                     val message = activity.getString(R.string.error_prepare, ErrorMessages[e])
                     Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-                        .setAnchorView(view.findViewById(R.id.create_fab))
                         .show()
                     Log.e(TAG, message, e)
                 }
@@ -99,7 +96,6 @@ abstract class BaseFragment : Fragment(), OnSelectedTunnelChangedListener {
                 val view = view
                 if (view != null)
                     Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-                        .setAnchorView(view.findViewById(R.id.create_fab))
                         .show()
                 else
                     Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
