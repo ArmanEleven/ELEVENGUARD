@@ -247,7 +247,6 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     }
 
     private fun startConnectionChange(tunnel: ObservableTunnel) {
-        if (connectionChangeInProgress && pendingPermissionTunnel == null) return
         connectionChangeInProgress = true
         val button = findViewById<View>(R.id.power_button)
         button.isEnabled = false
