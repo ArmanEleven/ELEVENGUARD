@@ -96,7 +96,9 @@ class PowerButton @JvmOverloads constructor(context: Context, attrs: AttributeSe
             }
         )
 
-        fill.color = ContextCompat.getColor(context, R.color.eg_power_fill)
+        fill.color = ContextCompat.getColor(
+            context, if (phase == Phase.DISCONNECTED) R.color.eg_stroke_strong else R.color.eg_power_fill
+        )
         canvas.drawCircle(cx, cy, size / 2f - stroke * 2.5f, fill)
 
         ring.strokeWidth = stroke
@@ -110,7 +112,7 @@ class PowerButton @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
         val half = (size * 0.19f).toInt()
         icon.setTint(
-            ContextCompat.getColor(context, if (phase == Phase.CONNECTED) R.color.eg_connected else R.color.eg_text)
+            ContextCompat.getColor(context, R.color.eg_text)
         )
         icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
         icon.draw(canvas)
