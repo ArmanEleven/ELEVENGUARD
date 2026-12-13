@@ -316,4 +316,7 @@
     <string name="eg_copy">کپی</string>
     <string name="eg_exported">کپی شد: %1$d</string>
     <string name="eg_status">وضعیت</string>
+    <string name="eg_ping_all">پینگ همه</string>
+    <string name="eg_sort_name">نام</string>
+    <string name="eg_no_information">بدون اطلاعات</string>
 </resources>

@@ -46,6 +46,10 @@ KEY=$(head -c 32 /dev/urandom | base64)
 PEER=$(head -c 32 /dev/urandom | base64)
 printf '[Interface]\nPrivateKey = %s\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = %s\nAllowedIPs = 0.0.0.0/0\nEndpoint = 192.0.2.1:51820\n' "$KEY" "$PEER" |
     adb shell "run-as $PACKAGE sh -c 'mkdir -p files && cat > files/smoketest.conf'"
+for extra in Falkenstein:pro.example-b.ir Helsinki:10.0.2.2; do
+    printf '[Interface]\nPrivateKey = %s\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = %s\nAllowedIPs = 0.0.0.0/0\nEndpoint = %s:51820\n' "$KEY" "$PEER" "${extra#*:}" |
+        adb shell "run-as $PACKAGE sh -c 'cat > files/${extra%:*}.conf'"
+done
 
 adb shell am start -W -n "$ACTIVITY"
 check 3-home-restart
@@ -54,9 +58,12 @@ check 4-configs-list
 tap config_add
 check 4b-add-menu
 adb shell input keyevent KEYCODE_BACK
-tap config_more
+tap group_more
 check 4c-more-menu
 adb shell input keyevent KEYCODE_BACK
+tap config_ping_all
+sleep 4
+check 4d-ping-all
 tap row_name
 check 5-config-selected
 tap row_edit
@@ -70,7 +77,7 @@ check 9-power-pressed
 
 # Small copies in the log so the screens can be reviewed without the artifact.
 command -v convert >/dev/null || { sudo apt-get update -q >/dev/null; sudo apt-get install -y -q imagemagick >/dev/null; }
-for name in 1-home-empty 4-configs-list 4b-add-menu 4c-more-menu 8-home-selected; do
+for name in 1-home-empty 4-configs-list 4d-ping-all 5-config-selected 8-home-selected; do
     convert "screenshots/$name.png" -resize 300x -quality 55 "/tmp/$name.jpg"
     echo "SHOT $name $(base64 -w0 "/tmp/$name.jpg")"
 done

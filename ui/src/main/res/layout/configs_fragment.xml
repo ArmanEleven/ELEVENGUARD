@@ -9,7 +9,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingHorizontal="12dp">
+    android:paddingHorizontal="8dp">
 
     <LinearLayout
         android:id="@+id/config_header"
@@ -21,38 +21,31 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="6dp"
             android:text="@string/eg_configs"
             android:textColor="@color/eg_text"
-            android:textSize="28sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
-            <ImageButton
-                android:id="@+id/config_scan"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/create_from_qr_code"
-                android:scaleType="center"
-                android:src="@drawable/ic_action_scan_qr_code"
-                app:tint="@color/eg_accent" />
-            <ImageButton
-                android:id="@+id/config_add"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/eg_add"
-                android:scaleType="center"
-                android:src="@drawable/ic_action_add_white"
-                app:tint="@color/eg_accent" />
-            <ImageButton
-                android:id="@+id/config_more"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/eg_more"
-                android:scaleType="center"
-                android:src="@drawable/ic_action_more"
-                app:tint="@color/eg_accent" />
+        <ImageButton
+            android:id="@+id/config_scan"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/create_from_qr_code"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_action_scan_qr_code"
+            app:tint="@color/eg_accent" />
+        <ImageButton
+            android:id="@+id/config_add"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/eg_add"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_action_add_white"
+            app:tint="@color/eg_accent" android:layout_marginStart="8dp" />
     </LinearLayout>
 
     <LinearLayout
@@ -108,45 +101,78 @@
 
     <LinearLayout
         android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/config_sort"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="?attr/selectableItemBackground"
+            android:drawableStart="@drawable/eg_ic_sort"
+            android:drawableEnd="@drawable/eg_ic_expand"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/eg_text_muted"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/eg_text"
+            android:textSize="15sp" />
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+        <TextView
+            android:id="@+id/config_ping_all"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginEnd="10dp"
+            android:background="?attr/selectableItemBackground"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/eg_ping_all"
+            android:textColor="@color/eg_accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+        <ImageButton
+            android:id="@+id/config_settings"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_nav_settings"
+            app:tint="@color/eg_text_muted" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginVertical="8dp"
         android:orientation="horizontal">
         <TextView
             android:id="@+id/filter_all"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:layout_marginHorizontal="4dp"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/eg_chip_bg"
             android:focusable="true"
             android:gravity="center"
-            android:maxLines="1"
+            android:paddingHorizontal="14dp"
             android:textColor="@color/eg_chip_text"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
         <TextView
             android:id="@+id/filter_subscription"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:layout_marginHorizontal="4dp"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginEnd="8dp"
             android:background="@drawable/eg_chip_bg"
             android:focusable="true"
             android:gravity="center"
-            android:maxLines="1"
+            android:paddingHorizontal="14dp"
             android:textColor="@color/eg_chip_text"
-            android:textSize="13sp" />
-        <TextView
-            android:id="@+id/filter_local"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:layout_marginHorizontal="4dp"
-            android:background="@drawable/eg_chip_bg"
-            android:focusable="true"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="@color/eg_chip_text"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
     <FrameLayout

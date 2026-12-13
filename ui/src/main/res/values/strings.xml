@@ -334,4 +334,7 @@ Thanks again for your contribution.</string>
     <string name="eg_copy">Copy</string>
     <string name="eg_exported">Copied: %1$d</string>
     <string name="eg_status">Status</string>
+    <string name="eg_ping_all">Ping All</string>
+    <string name="eg_sort_name">Name</string>
+    <string name="eg_no_information">No Information</string>
 </resources>

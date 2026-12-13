@@ -8,6 +8,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.text.InputType
@@ -35,11 +36,11 @@ import com.journeyapps.barcodescanner.ScanOptions
 import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.activity.BaseActivity
+import com.wireguard.android.activity.SettingsActivity
 import com.wireguard.android.activity.TunnelCreatorActivity
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.connection.ConnectionViewModel
-import com.wireguard.android.connection.Ping
-import com.wireguard.android.connection.pingText
+import com.wireguard.android.connection.HostPingViewModel
 import com.wireguard.android.model.ConfigMetadataStore
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.updater.SnackbarUpdateShower
@@ -58,14 +59,22 @@ import kotlinx.coroutines.launch
  * The Configs screen: import, filter, select, edit, share and delete tunnels.
  */
 class TunnelListFragment : BaseFragment() {
-    private enum class Filter { ALL, SUBSCRIPTION, LOCAL }
+    private enum class Filter { ALL, SUBSCRIPTION }
 
     private data class Row(
         val tunnel: ObservableTunnel,
         val name: String,
         val label: String,
-        var endpoint: String = ""
+        var endpoint: String = "",
+        var host: String = ""
     )
+
+    private data class Group(val subscription: Boolean, val count: Int, val info: String)
+
+    private val hostPing: HostPingViewModel by activityViewModels()
+    private var allRows: List<Row> = emptyList()
+    private val collapsed = HashSet<Boolean>()
+    private var sortByPing = false
 
     private val connection: ConnectionViewModel by activityViewModels()
     private val snackbarUpdateShower = SnackbarUpdateShower(this)
@@ -108,7 +117,7 @@ class TunnelListFragment : BaseFragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.configs_fragment, container, false)
         root = view
-        filter = Filter.values()[savedInstanceState?.getInt(KEY_FILTER) ?: 0]
+        filter = Filter.values().getOrElse(savedInstanceState?.getInt(KEY_FILTER) ?: 0) { Filter.ALL }
 
         view.findViewById<RecyclerView>(R.id.config_list).apply {
             layoutManager = LinearLayoutManager(context)
@@ -121,13 +130,20 @@ class TunnelListFragment : BaseFragment() {
             visibility = if (hasCamera) View.VISIBLE else View.GONE
             setOnClickListener { scanQrCode() }
         }
-        view.findViewById<View>(R.id.config_more).setOnClickListener { showMenu(it, R.menu.config_more) }
+        view.findViewById<View>(R.id.config_ping_all).setOnClickListener { pingRows(allRows) }
+        view.findViewById<View>(R.id.config_settings).setOnClickListener {
+            startActivity(Intent(requireContext(), SettingsActivity::class.java))
+        }
+        view.findViewById<TextView>(R.id.config_sort).apply {
+            sortByPing = savedInstanceState?.getBoolean(KEY_SORT) == true
+            setText(if (sortByPing) R.string.eg_ping else R.string.eg_sort_name)
+            setOnClickListener { showMenu(it, R.menu.config_sort) }
+        }
         view.findViewById<View>(R.id.filter_all).setOnClickListener { applyFilter(Filter.ALL) }
         view.findViewById<View>(R.id.filter_subscription).setOnClickListener { applyFilter(Filter.SUBSCRIPTION) }
-        view.findViewById<View>(R.id.filter_local).setOnClickListener { applyFilter(Filter.LOCAL) }
         view.findViewById<View>(R.id.selection_close).setOnClickListener { clearSelection() }
         view.findViewById<View>(R.id.selection_all).setOnClickListener {
-            marked.addAll(adapter.rows.map { it.tunnel })
+            marked.addAll(allRows.map { it.tunnel })
             updateSelectionBar()
         }
         view.findViewById<View>(R.id.selection_delete).setOnClickListener { confirmDelete(marked.toList()) }
@@ -142,6 +158,7 @@ class TunnelListFragment : BaseFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Reload rows when the set of configs changes, and on return from the editor.
+                launch { hostPing.results.collect { publish() } }
                 launch { connection.state.map { it.names }.distinctUntilChanged().collectLatest { reload() } }
                 launch {
                     connection.state
@@ -163,6 +180,7 @@ class TunnelListFragment : BaseFragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(KEY_FILTER, filter.ordinal)
+        outState.putBoolean(KEY_SORT, sortByPing)
         super.onSaveInstanceState(outState)
     }
 
@@ -186,41 +204,62 @@ class TunnelListFragment : BaseFragment() {
         val view = root ?: return
         val tunnels = Application.getTunnelManager().getTunnels().toList()
         val subscriptions = tunnels.count { ConfigMetadataStore.isFromSubscription(it.name) }
-        val rows = tunnels.filter {
-            when (filter) {
-                Filter.ALL -> true
-                Filter.SUBSCRIPTION -> ConfigMetadataStore.isFromSubscription(it.name)
-                Filter.LOCAL -> !ConfigMetadataStore.isFromSubscription(it.name)
-            }
+        allRows = tunnels.filter {
+            filter == Filter.ALL || ConfigMetadataStore.isFromSubscription(it.name)
         }.map { Row(it, it.name, ConfigMetadataStore.displayName(it.name)) }
 
         listOf(
             Triple(R.id.filter_all, Filter.ALL, getString(R.string.eg_filter_all, tunnels.size)),
-            Triple(R.id.filter_subscription, Filter.SUBSCRIPTION, getString(R.string.eg_filter_subscription, subscriptions)),
-            Triple(R.id.filter_local, Filter.LOCAL, getString(R.string.eg_filter_local, tunnels.size - subscriptions))
+            Triple(R.id.filter_subscription, Filter.SUBSCRIPTION, getString(R.string.eg_filter_subscription, subscriptions))
         ).forEach { (id, value, label) ->
             view.findViewById<TextView>(id).apply {
                 text = label
                 isSelected = filter == value
             }
         }
-        view.findViewById<View>(R.id.config_empty).visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
+        view.findViewById<View>(R.id.config_empty).visibility = if (allRows.isEmpty()) View.VISIBLE else View.GONE
         marked.retainAll(tunnels.toSet())
-        adapter.rows = rows
+        publish()
         updateSelectionBar()
 
-        rows.forEach { row ->
-            row.endpoint = try {
-                row.tunnel.getConfigAsync().peers.firstNotNullOfOrNull { it.endpoint.orElse(null) }?.toString()
-                    ?: getString(R.string.eg_no_endpoint)
+        allRows.forEach { row ->
+            try {
+                val endpoint = row.tunnel.getConfigAsync().peers.firstNotNullOfOrNull { it.endpoint.orElse(null) }
+                row.host = endpoint?.host.orEmpty()
+                row.endpoint = endpoint?.let { mask(it.host) } ?: getString(R.string.eg_no_endpoint)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Unable to read a configuration", e)
-                getString(R.string.eg_unreadable)
+                row.endpoint = getString(R.string.eg_unreadable)
             }
         }
         adapter.notifyDataSetChanged()
+    }
+
+    /** Builds the visible list: a card per source followed by its configurations. */
+    private fun publish() {
+        val results = hostPing.results.value
+        val items = ArrayList<Any>()
+        allRows.groupBy { ConfigMetadataStore.isFromSubscription(it.name) }.toSortedMap().forEach { (subscription, rows) ->
+            val info = if (subscription)
+                rows.firstNotNullOfOrNull { ConfigMetadataStore.subscriptionUrl(it.name) }
+                    ?.let { Uri.parse(it).host }?.let { mask(it) }
+            else null
+            items.add(Group(subscription, rows.size, info ?: getString(R.string.eg_no_information)))
+            if (subscription !in collapsed)
+                items.addAll(
+                    if (sortByPing) rows.sortedBy { row -> results[row.name]?.takeIf { it >= 0 } ?: Long.MAX_VALUE }
+                    else rows
+                )
+        }
+        adapter.items = items
+    }
+
+    private fun mask(host: String) = if (host.length > 10) "${host.take(4)}****${host.takeLast(4)}" else host
+
+    private fun pingRows(rows: List<Row>) {
+        rows.filter { it.host.isNotEmpty() }.forEach { hostPing.ping(it.name, it.host) }
     }
 
     private fun updateSelectionBar() {
@@ -259,7 +298,13 @@ class TunnelListFragment : BaseFragment() {
                     R.id.menu_subscription -> showSubscriptionDialog()
                     R.id.menu_wireguard -> startActivity(Intent(requireActivity(), TunnelCreatorActivity::class.java))
                     R.id.menu_restart -> restartService()
-                    R.id.menu_delete_all -> confirmDelete(adapter.rows.map { row -> row.tunnel })
+                    R.id.menu_delete_all -> confirmDelete(allRows.map { row -> row.tunnel })
+                    R.id.menu_sort_ping, R.id.menu_sort_name -> {
+                        sortByPing = it.itemId == R.id.menu_sort_ping
+                        root?.findViewById<TextView>(R.id.config_sort)
+                            ?.setText(if (sortByPing) R.string.eg_ping else R.string.eg_sort_name)
+                        publish()
+                    }
                     R.id.menu_delete_duplicates -> deleteDuplicates()
                     R.id.menu_delete_invalid -> deleteInvalid()
                     R.id.menu_export -> confirmExport()
@@ -374,7 +419,7 @@ class TunnelListFragment : BaseFragment() {
     }
 
     private fun confirmExport() {
-        val tunnels = adapter.rows.map { it.tunnel }
+        val tunnels = allRows.map { it.tunnel }
         if (AdminKnobs.disableConfigExport || tunnels.isEmpty()) return
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.eg_export_title)
@@ -401,11 +446,10 @@ class TunnelListFragment : BaseFragment() {
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            if (adapter.rows.none { it.tunnel === selected }) {
-                filter = Filter.ALL
-                reload()
-            }
-            val index = adapter.rows.indexOfFirst { it.tunnel === selected }
+            filter = Filter.ALL
+            collapsed.clear()
+            reload()
+            val index = adapter.items.indexOfFirst { it is Row && it.tunnel === selected }
             if (index >= 0) root?.findViewById<RecyclerView>(R.id.config_list)?.scrollToPosition(index)
         }
     }
@@ -503,44 +547,71 @@ class TunnelListFragment : BaseFragment() {
         Snackbar.make(view, message, Snackbar.LENGTH_LONG).show()
     }
 
-    private inner class ConfigAdapter : RecyclerView.Adapter<ConfigHolder>() {
-        var rows: List<Row> = emptyList()
+    private inner class ConfigAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        var items: List<Any> = emptyList()
             set(value) {
                 field = value
                 notifyDataSetChanged()
             }
 
-        override fun getItemCount() = rows.size
+        override fun getItemCount() = items.size
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            ConfigHolder(LayoutInflater.from(parent.context).inflate(R.layout.config_row, parent, false))
+        override fun getItemViewType(position: Int) = if (items[position] is Group) R.layout.config_group else R.layout.config_row
 
-        override fun onBindViewHolder(holder: ConfigHolder, position: Int) {
-            val row = rows[position]
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val view = LayoutInflater.from(parent.context).inflate(viewType, parent, false)
+            view.clipToOutline = true
+            return if (viewType == R.layout.config_group) GroupHolder(view) else ConfigHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            when (val item = items[position]) {
+                is Group -> bindGroup(holder as GroupHolder, item)
+                is Row -> bindRow(holder as ConfigHolder, item)
+            }
+        }
+
+        private fun bindGroup(holder: GroupHolder, group: Group) {
+            holder.title.text = getString(
+                if (group.subscription) R.string.eg_filter_subscription else R.string.eg_filter_local, group.count
+            )
+            holder.info.text = group.info
+            holder.chevron.rotation = if (group.subscription in collapsed) -90f else 0f
+            holder.itemView.setOnClickListener {
+                if (!collapsed.remove(group.subscription)) collapsed.add(group.subscription)
+                publish()
+            }
+            holder.ping.setOnClickListener {
+                pingRows(allRows.filter { ConfigMetadataStore.isFromSubscription(it.name) == group.subscription })
+            }
+            holder.more.setOnClickListener { showMenu(it, R.menu.config_more) }
+        }
+
+        private fun bindRow(holder: ConfigHolder, row: Row) {
             val tunnel = row.tunnel
-            val state = connection.state.value
             val selecting = marked.isNotEmpty()
-            val isActive = state.active === tunnel
-            val isChosen = selectedTunnel === tunnel
+            val isActive = connection.state.value.active === tunnel
+            val highlighted = if (selecting) tunnel in marked else selectedTunnel === tunnel
+            val context = holder.itemView.context
 
-            holder.itemView.isActivated = isChosen && !selecting
-            holder.itemView.isSelected = tunnel in marked
+            holder.itemView.isActivated = highlighted
             holder.itemView.setOnClickListener { if (marked.isEmpty()) selectedTunnel = tunnel else toggleMark(tunnel) }
             holder.itemView.setOnLongClickListener {
                 toggleMark(tunnel)
                 true
             }
+            holder.protocol.setTextColor(context.getColor(if (highlighted) R.color.eg_bg else R.color.eg_text_muted))
             holder.name.text = row.label
             holder.endpoint.text = row.endpoint
+            val result = hostPing.results.value[row.name]
             holder.status.text = when {
-                isActive && state.ping != Ping.None -> state.pingText(holder.itemView.context)
+                result == HostPingViewModel.RUNNING -> "…"
+                result == HostPingViewModel.FAILED -> "—"
+                result != null -> getString(R.string.eg_ping_result, result)
                 isActive -> getString(R.string.eg_active)
-                isChosen -> getString(R.string.eg_selected)
                 else -> ""
             }
-            holder.status.setTextColor(
-                holder.itemView.context.getColor(if (isActive) R.color.eg_connected else R.color.eg_accent)
-            )
+            holder.status.visibility = if (holder.status.text.isEmpty()) View.GONE else View.VISIBLE
             holder.actions.visibility = if (selecting) View.GONE else View.VISIBLE
             holder.edit.setOnClickListener { edit(tunnel) }
             holder.share.visibility = if (AdminKnobs.disableConfigExport) View.GONE else View.VISIBLE
@@ -549,7 +620,16 @@ class TunnelListFragment : BaseFragment() {
         }
     }
 
+    private class GroupHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val chevron: View = view.findViewById(R.id.group_chevron)
+        val title: TextView = view.findViewById(R.id.group_title)
+        val info: TextView = view.findViewById(R.id.group_info)
+        val ping: View = view.findViewById(R.id.group_ping)
+        val more: View = view.findViewById(R.id.group_more)
+    }
+
     private class ConfigHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val protocol: TextView = view.findViewById(R.id.row_protocol)
         val name: TextView = view.findViewById(R.id.row_name)
         val endpoint: TextView = view.findViewById(R.id.row_endpoint)
         val status: TextView = view.findViewById(R.id.row_status)
@@ -562,5 +642,6 @@ class TunnelListFragment : BaseFragment() {
     private companion object {
         const val TAG = "ElevenGuard/Configs"
         const val KEY_FILTER = "filter"
+        const val KEY_SORT = "sort_by_ping"
     }
 }
