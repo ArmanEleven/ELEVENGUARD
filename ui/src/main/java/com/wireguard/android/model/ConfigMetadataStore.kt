@@ -21,18 +21,36 @@ object ConfigMetadataStore {
 
     fun isFromSubscription(name: String): Boolean = preferences.getBoolean("subscription:$name", false)
 
-    fun putSubscription(name: String, label: String) {
-        preferences.edit().putString("label:$name", label).putBoolean("subscription:$name", true).apply()
+    fun subscriptionUrl(name: String): String? = preferences.getString("url:$name", null)
+
+    /** The name the provider used, which stays the same across renames and updates. */
+    fun sourceName(name: String): String? = preferences.getString("source:$name", null)
+
+    fun putSubscription(name: String, label: String, url: String) {
+        preferences.edit()
+            .putString("label:$name", label)
+            .putString("source:$name", label)
+            .putString("url:$name", url)
+            .putBoolean("subscription:$name", true)
+            .apply()
     }
 
     fun remove(name: String) {
-        preferences.edit().remove("label:$name").remove("subscription:$name").apply()
+        preferences.edit()
+            .remove("label:$name").remove("source:$name").remove("url:$name").remove("subscription:$name")
+            .apply()
     }
 
-    /** A manual rename wins over the imported label; the source is kept. */
+    /** A manual rename wins over the imported label; the subscription link is kept. */
     fun rename(oldName: String, newName: String) {
         val subscription = isFromSubscription(oldName)
+        val url = subscriptionUrl(oldName)
+        val source = sourceName(oldName)
         remove(oldName)
-        preferences.edit().putBoolean("subscription:$newName", subscription).apply()
+        preferences.edit()
+            .putBoolean("subscription:$newName", subscription)
+            .putString("url:$newName", url)
+            .putString("source:$newName", source)
+            .apply()
     }
 }

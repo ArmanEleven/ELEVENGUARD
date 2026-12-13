@@ -294,4 +294,25 @@
     <string name="eg_selected">انتخاب‌شده</string>
     <string name="eg_delete_one">%1$s حذف شود؟</string>
     <string name="eg_delete_many">%1$d کانفیگ حذف شود؟</string>
+    <string name="eg_menu_qr">وارد کردن از QR</string>
+    <string name="eg_menu_clipboard">وارد کردن از کلیپ‌بورد</string>
+    <string name="eg_menu_file">وارد کردن از فایل</string>
+    <string name="eg_menu_subscription">افزودن لینک اشتراک</string>
+    <string name="eg_menu_wireguard">افزودن [WireGuard]</string>
+    <string name="eg_menu_restart">راه‌اندازی دوباره اتصال</string>
+    <string name="eg_menu_delete_all">حذف کانفیگ‌ها</string>
+    <string name="eg_menu_delete_duplicates">حذف کانفیگ‌های تکراری</string>
+    <string name="eg_menu_delete_invalid">حذف کانفیگ‌های خراب</string>
+    <string name="eg_menu_export">کپی کانفیگ‌ها در کلیپ‌بورد</string>
+    <string name="eg_menu_find">پیدا کردن کانفیگ انتخاب‌شده</string>
+    <string name="eg_menu_update">به‌روزرسانی اشتراک</string>
+    <string name="eg_more">گزینه‌های بیشتر</string>
+    <string name="eg_clipboard_empty">کلیپ‌بورد خالی است</string>
+    <string name="eg_clipboard_unsupported">فقط متن WireGuard یا لینک اشتراک HTTPS پشتیبانی می‌شود</string>
+    <string name="eg_no_subscription">لینک اشتراکی ذخیره نشده؛ اول دوباره لینک را اضافه کن</string>
+    <string name="eg_not_running">متصل نیست</string>
+    <string name="eg_nothing_to_delete">چیزی برای حذف نیست</string>
+    <string name="eg_export_title">کانفیگ‌ها کپی شوند؟</string>
+    <string name="eg_copy">کپی</string>
+    <string name="eg_exported">کپی شد: %1$d</string>
 </resources>

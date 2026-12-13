@@ -48,7 +48,8 @@ object SubscriptionImporter {
         if (subscriptionUri.path.lowercase(Locale.ROOT).endsWith(".conf")) {
             return@withContext importSources(
                 listOf(ConfigSource(subscriptionUri, fileName(subscriptionUri))),
-                emptyList()
+                emptyList(),
+                subscriptionUri.toString()
             )
         }
 
@@ -108,12 +109,13 @@ object SubscriptionImporter {
             )
         }
 
-        importSources(sources.values.take(MAX_CONFIGS), emptyList())
+        importSources(sources.values.take(MAX_CONFIGS), emptyList(), subscriptionUri.toString())
     }
 
     private suspend fun importSources(
         sources: List<ConfigSource>,
-        initialDetails: List<String>
+        initialDetails: List<String>,
+        url: String
     ): ImportResult {
         val tunnelManager = Application.getTunnelManager()
         val existingNames = tunnelManager.getTunnels().map { it.name }.toMutableSet()
@@ -121,15 +123,25 @@ object SubscriptionImporter {
         var imported = 0
         var skipped = 0
 
+        // Configurations already imported from this link are updated in place.
+        val previous = tunnelManager.getTunnels().filter { ConfigMetadataStore.subscriptionUrl(it.name) == url }.toMutableList()
+
         for (source in sources) {
             try {
                 val bytes = source.inlineText?.toByteArray(StandardCharsets.UTF_8)
                     ?: download(source.uri!!.toURL(), MAX_CONFIG_BYTES)
                 val config = Config.parse(ByteArrayInputStream(bytes))
-                val name = TunnelNames.unique(source.name, existingNames)
-                tunnelManager.create(name, config)
-                ConfigMetadataStore.putSubscription(name, source.name.trim().take(MAX_LABEL_LENGTH).ifBlank { name })
-                existingNames.add(name)
+                val label = source.name.trim().take(MAX_LABEL_LENGTH)
+                val existing = previous.firstOrNull { ConfigMetadataStore.sourceName(it.name) == label }
+                if (existing != null) {
+                    previous.remove(existing)
+                    existing.setConfigAsync(config)
+                } else {
+                    val name = TunnelNames.unique(source.name, existingNames)
+                    tunnelManager.create(name, config)
+                    ConfigMetadataStore.putSubscription(name, label.ifBlank { name }, url)
+                    existingNames.add(name)
+                }
                 imported++
             } catch (error: Exception) {
                 skipped++
@@ -140,6 +152,8 @@ object SubscriptionImporter {
         if (imported == 0) {
             throw IllegalArgumentException(details.firstOrNull() ?: "هیچ کانفیگ WireGuard معتبری در اشتراک پیدا نشد.")
         }
+        // Only drop entries the provider removed when every download succeeded.
+        if (skipped == 0) previous.forEach { it.deleteAsync() }
         return ImportResult(imported, skipped, details)
     }
 

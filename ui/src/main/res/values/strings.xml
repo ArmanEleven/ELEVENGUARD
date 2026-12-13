@@ -312,4 +312,25 @@ Thanks again for your contribution.</string>
     <string name="eg_selected">Selected</string>
     <string name="eg_delete_one">Delete %1$s?</string>
     <string name="eg_delete_many">Delete %1$d configurations?</string>
+    <string name="eg_menu_qr">Import from QR code</string>
+    <string name="eg_menu_clipboard">Import from Clipboard</string>
+    <string name="eg_menu_file">Import from a local file</string>
+    <string name="eg_menu_subscription">Add subscription link</string>
+    <string name="eg_menu_wireguard">Add [WireGuard]</string>
+    <string name="eg_menu_restart">Restart service</string>
+    <string name="eg_menu_delete_all">Delete configs</string>
+    <string name="eg_menu_delete_duplicates">Delete duplicate configs</string>
+    <string name="eg_menu_delete_invalid">Delete invalid configs</string>
+    <string name="eg_menu_export">Export configs to clipboard</string>
+    <string name="eg_menu_find">Find selected configuration</string>
+    <string name="eg_menu_update">Update subscription</string>
+    <string name="eg_more">More options</string>
+    <string name="eg_clipboard_empty">The clipboard is empty</string>
+    <string name="eg_clipboard_unsupported">Only WireGuard text or an HTTPS subscription link is supported</string>
+    <string name="eg_no_subscription">No saved subscription link. Add the link again first.</string>
+    <string name="eg_not_running">Not connected</string>
+    <string name="eg_nothing_to_delete">Nothing to delete</string>
+    <string name="eg_export_title">Copy configurations?</string>
+    <string name="eg_copy">Copy</string>
+    <string name="eg_exported">Copied: %1$d</string>
 </resources>

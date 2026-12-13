@@ -51,6 +51,12 @@ adb shell am start -W -n "$ACTIVITY"
 check 3-home-restart
 tap nav_configs
 check 4-configs-list
+tap config_add
+check 4b-add-menu
+adb shell input keyevent KEYCODE_BACK
+tap config_more
+check 4c-more-menu
+adb shell input keyevent KEYCODE_BACK
 tap row_name
 check 5-config-selected
 tap row_edit
@@ -61,3 +67,9 @@ tap nav_home
 check 8-home-selected
 tap home_power
 check 9-power-pressed
+
+# Small copies in the log so the screens can be reviewed without the artifact.
+for name in 1-home-empty 4-configs-list 4b-add-menu 4c-more-menu 8-home-selected; do
+    convert "screenshots/$name.png" -resize 300x -quality 55 "/tmp/$name.jpg"
+    echo "SHOT $name $(base64 -w0 "/tmp/$name.jpg")"
+done

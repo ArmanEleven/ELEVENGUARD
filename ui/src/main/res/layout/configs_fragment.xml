@@ -44,6 +44,15 @@
                 android:scaleType="center"
                 android:src="@drawable/ic_action_add_white"
                 app:tint="@color/eg_accent" />
+            <ImageButton
+                android:id="@+id/config_more"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/eg_more"
+                android:scaleType="center"
+                android:src="@drawable/ic_action_more"
+                app:tint="@color/eg_accent" />
     </LinearLayout>
 
     <LinearLayout

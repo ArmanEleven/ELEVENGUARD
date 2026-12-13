@@ -4,15 +4,19 @@
  */
 package com.wireguard.android.fragment
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.text.InputType
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
@@ -32,6 +36,7 @@ import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.activity.BaseActivity
 import com.wireguard.android.activity.TunnelCreatorActivity
+import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.connection.ConnectionViewModel
 import com.wireguard.android.connection.Ping
 import com.wireguard.android.connection.pingText
@@ -110,12 +115,13 @@ class TunnelListFragment : BaseFragment() {
             adapter = this@TunnelListFragment.adapter
             itemAnimator = null
         }
-        view.findViewById<View>(R.id.config_add).setOnClickListener { showAddSheet() }
+        view.findViewById<View>(R.id.config_add).setOnClickListener { showMenu(it, R.menu.config_add) }
         view.findViewById<View>(R.id.config_scan).apply {
             val hasCamera = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
             visibility = if (hasCamera) View.VISIBLE else View.GONE
             setOnClickListener { scanQrCode() }
         }
+        view.findViewById<View>(R.id.config_more).setOnClickListener { showMenu(it, R.menu.config_more) }
         view.findViewById<View>(R.id.config_ping).setOnClickListener { connection.measurePing() }
         view.findViewById<View>(R.id.filter_all).setOnClickListener { applyFilter(Filter.ALL) }
         view.findViewById<View>(R.id.filter_subscription).setOnClickListener { applyFilter(Filter.SUBSCRIPTION) }
@@ -246,17 +252,168 @@ class TunnelListFragment : BaseFragment() {
         )
     }
 
-    private fun showAddSheet() {
-        if (childFragmentManager.findFragmentByTag(SHEET_TAG) != null) return
-        childFragmentManager.setFragmentResultListener(AddTunnelsSheet.REQUEST_KEY_NEW_TUNNEL, viewLifecycleOwner) { _, bundle ->
-            when (bundle.getString(AddTunnelsSheet.REQUEST_METHOD)) {
-                AddTunnelsSheet.REQUEST_CREATE -> startActivity(Intent(requireActivity(), TunnelCreatorActivity::class.java))
-                AddTunnelsSheet.REQUEST_IMPORT -> fileImport.launch("*/*")
-                AddTunnelsSheet.REQUEST_SUBSCRIPTION -> showSubscriptionDialog()
-                AddTunnelsSheet.REQUEST_SCAN -> scanQrCode()
+    private fun showMenu(anchor: View, menu: Int) {
+        PopupMenu(anchor.context, anchor).apply {
+            inflate(menu)
+            if (menu == R.menu.config_more && AdminKnobs.disableConfigExport)
+                this.menu.removeItem(R.id.menu_export)
+            setOnMenuItemClickListener {
+                when (it.itemId) {
+                    R.id.menu_qr -> scanQrCode()
+                    R.id.menu_clipboard -> importClipboard()
+                    R.id.menu_file -> fileImport.launch("*/*")
+                    R.id.menu_subscription -> showSubscriptionDialog()
+                    R.id.menu_wireguard -> startActivity(Intent(requireActivity(), TunnelCreatorActivity::class.java))
+                    R.id.menu_restart -> restartService()
+                    R.id.menu_delete_all -> confirmDelete(adapter.rows.map { row -> row.tunnel })
+                    R.id.menu_delete_duplicates -> deleteDuplicates()
+                    R.id.menu_delete_invalid -> deleteInvalid()
+                    R.id.menu_export -> confirmExport()
+                    R.id.menu_find -> findSelected()
+                    R.id.menu_update -> updateSubscriptions()
+                }
+                true
             }
+            show()
         }
-        AddTunnelsSheet().showNow(childFragmentManager, SHEET_TAG)
+    }
+
+    private fun importClipboard() {
+        val clipboard = requireContext().getSystemService(ClipboardManager::class.java)
+        val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.coerceToText(requireContext())?.toString()?.trim().orEmpty()
+        when {
+            text.isEmpty() -> showMessage(getString(R.string.eg_clipboard_empty))
+            text.startsWith("https://", ignoreCase = true) -> importSubscriptions(listOf(text))
+            text.startsWith("[Interface]", ignoreCase = true) ->
+                TunnelImporter.importTunnel(parentFragmentManager, text) { showMessage(it) }
+            else -> showMessage(getString(R.string.eg_clipboard_unsupported))
+        }
+    }
+
+    private fun importSubscriptions(urls: List<String>) {
+        requireActivity().lifecycleScope.launch {
+            val app = Application.get()
+            var imported = 0
+            var skipped = 0
+            var failure: Exception? = null
+            for (url in urls) {
+                try {
+                    val result = SubscriptionImporter.importSubscription(url)
+                    imported += result.imported
+                    skipped += result.skipped
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Subscription import failed", e)
+                    failure = e
+                }
+            }
+            val error = failure
+            showMessage(
+                when {
+                    error != null -> app.getString(R.string.import_error, error.message ?: ErrorMessages[error])
+                    skipped == 0 -> app.getString(R.string.subscription_import_success, imported)
+                    else -> app.getString(R.string.subscription_import_partial, imported, skipped)
+                }
+            )
+            connection.refresh()
+            reload()
+        }
+    }
+
+    private fun updateSubscriptions() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val urls = Application.getTunnelManager().getTunnels()
+                .mapNotNull { ConfigMetadataStore.subscriptionUrl(it.name) }.distinct()
+            if (urls.isEmpty()) showMessage(getString(R.string.eg_no_subscription))
+            else importSubscriptions(urls)
+        }
+    }
+
+    private fun restartService() {
+        val active = connection.state.value.active
+        if (active == null) {
+            showMessage(getString(R.string.eg_not_running))
+            return
+        }
+        requireActivity().lifecycleScope.launch {
+            try {
+                active.setStateAsync(Tunnel.State.DOWN)
+                active.setStateAsync(Tunnel.State.UP)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                showMessage(ErrorMessages[e])
+            }
+            connection.refresh()
+        }
+    }
+
+    /** Keeps one copy of each identical configuration, preferring the running or selected one. */
+    private fun deleteDuplicates() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val seen = HashSet<String>()
+            val duplicates = Application.getTunnelManager().getTunnels().toList()
+                .sortedByDescending { if (it === connection.state.value.active) 2 else if (it === selectedTunnel) 1 else 0 }
+                .filter { tunnel -> readText(tunnel)?.let { !seen.add(it) } == true }
+            if (duplicates.isEmpty()) showMessage(getString(R.string.eg_nothing_to_delete))
+            else confirmDelete(duplicates)
+        }
+    }
+
+    private fun deleteInvalid() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val invalid = Application.getTunnelManager().getTunnels().toList().filter { readText(it) == null }
+            if (invalid.isEmpty()) showMessage(getString(R.string.eg_nothing_to_delete))
+            else confirmDelete(invalid)
+        }
+    }
+
+    private suspend fun readText(tunnel: ObservableTunnel): String? = try {
+        tunnel.getConfigAsync().toWgQuickString()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Unable to read a configuration", e)
+        null
+    }
+
+    private fun confirmExport() {
+        val tunnels = adapter.rows.map { it.tunnel }
+        if (AdminKnobs.disableConfigExport || tunnels.isEmpty()) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.eg_export_title)
+            .setMessage(R.string.eg_share_warning)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.eg_copy) { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val texts = tunnels.mapNotNull { tunnel -> readText(tunnel)?.let { "# ${tunnel.name}\n$it" } }
+                    val clip = ClipData.newPlainText("WireGuard", texts.joinToString("\n"))
+                    clip.description.extras = PersistableBundle().apply {
+                        putBoolean("android.content.extra.IS_SENSITIVE", true)
+                    }
+                    requireContext().getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+                    showMessage(getString(R.string.eg_exported, texts.size))
+                }
+            }
+            .show()
+    }
+
+    private fun findSelected() {
+        val selected = selectedTunnel
+        if (selected == null) {
+            showMessage(getString(R.string.eg_select_config))
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (adapter.rows.none { it.tunnel === selected }) {
+                filter = Filter.ALL
+                reload()
+            }
+            val index = adapter.rows.indexOfFirst { it.tunnel === selected }
+            if (index >= 0) root?.findViewById<RecyclerView>(R.id.config_list)?.scrollToPosition(index)
+        }
     }
 
     private fun showSubscriptionDialog() {
@@ -276,20 +433,7 @@ class TunnelListFragment : BaseFragment() {
                     showMessage(getString(R.string.subscription_url_required))
                     return@setPositiveButton
                 }
-                requireActivity().lifecycleScope.launch {
-                    val app = Application.get()
-                    try {
-                        val result = SubscriptionImporter.importSubscription(url)
-                        showMessage(
-                            if (result.skipped == 0) app.getString(R.string.subscription_import_success, result.imported)
-                            else app.getString(R.string.subscription_import_partial, result.imported, result.skipped)
-                        )
-                        connection.refresh()
-                    } catch (error: Exception) {
-                        Log.e(TAG, "Subscription import failed", error)
-                        showMessage(app.getString(R.string.import_error, error.message ?: ErrorMessages[error]))
-                    }
-                }
+                importSubscriptions(listOf(url))
             }
             .show()
     }
@@ -423,7 +567,6 @@ class TunnelListFragment : BaseFragment() {
 
     private companion object {
         const val TAG = "ElevenGuard/Configs"
-        const val SHEET_TAG = "BOTTOM_SHEET"
         const val KEY_FILTER = "filter"
     }
 }
