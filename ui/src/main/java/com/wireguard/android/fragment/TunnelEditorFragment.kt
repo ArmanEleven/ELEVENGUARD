@@ -25,6 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import com.wireguard.android.Application
 import com.wireguard.android.R
+import com.wireguard.android.activity.TunnelCreatorActivity
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.databinding.TunnelEditorFragmentBinding
 import com.wireguard.android.model.ObservableTunnel
@@ -106,6 +107,8 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             )
         }
         parentFragmentManager.popBackStackImmediate()
+        // Saving an existing tunnel does not change the selection, so close the editor here.
+        if (activity is TunnelCreatorActivity) activity.finish()
 
         // If we just made a new one, save it to select the details page.
         if (selectedTunnel != tunnel)

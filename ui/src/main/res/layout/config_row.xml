@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="4dp"
+    android:background="@drawable/eg_row_bg"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="4dp"
+    android:paddingVertical="10dp">
+
+    <TextView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/eg_badge_bg"
+        android:gravity="center"
+        android:text="WG"
+        android:textColor="@color/eg_accent"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginHorizontal="10dp"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/row_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/eg_text"
+            android:textSize="16sp"
+            android:fontFamily="sans-serif-medium" />
+        <TextView
+            android:id="@+id/row_endpoint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            android:textColor="@color/eg_text_muted"
+            android:textDirection="ltr"
+            android:textAlignment="viewStart"
+            android:textSize="12sp" />
+        <TextView
+            android:id="@+id/row_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/row_actions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+            <ImageButton
+                android:id="@+id/row_edit"
+                android:layout_width="44dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/eg_edit"
+                android:scaleType="center"
+                android:src="@drawable/ic_action_edit"
+                app:tint="@color/eg_text_muted" />
+            <ImageButton
+                android:id="@+id/row_share"
+                android:layout_width="44dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/eg_share"
+                android:scaleType="center"
+                android:src="@drawable/ic_action_share_white"
+                app:tint="@color/eg_text_muted" />
+            <ImageButton
+                android:id="@+id/row_delete"
+                android:layout_width="44dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/delete"
+                android:scaleType="center"
+                android:src="@drawable/ic_action_delete"
+                app:tint="@color/eg_text_muted" />
+    </LinearLayout>
+</LinearLayout>
