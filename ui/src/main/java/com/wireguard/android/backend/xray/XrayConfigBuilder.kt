@@ -118,14 +118,37 @@ object XrayConfigBuilder {
             )
             .put("streamSettings", stream)
 
+        // Keep this shape aligned with AndroidLibXrayLite's TUN config template.
+        // The actual Android VPN fd is passed separately to CoreController.startLoop().
         val tunInbound = JSONObject()
             .put("tag", "tun")
-            .put("port", 0)
             .put("protocol", "tun")
-            .put("settings", JSONObject().put("mtu", 1500))
+            .put(
+                "settings",
+                JSONObject()
+                    .put("name", "xray0")
+                    .put("MTU", 1500)
+                    .put("userLevel", 8)
+            )
+            .put(
+                "sniffing",
+                JSONObject()
+                    .put("enabled", true)
+                    .put("destOverride", JSONArray().put("http").put("tls").put("quic"))
+            )
 
         return JSONObject()
+            .put("stats", JSONObject())
             .put("log", JSONObject().put("loglevel", "warning"))
+            .put(
+                "policy",
+                JSONObject().put(
+                    "system",
+                    JSONObject()
+                        .put("statsOutboundUplink", true)
+                        .put("statsOutboundDownlink", true)
+                )
+            )
             .put("inbounds", JSONArray().put(tunInbound))
             .put("outbounds", JSONArray()
                 .put(outbound)
