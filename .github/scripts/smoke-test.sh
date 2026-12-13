@@ -69,6 +69,7 @@ tap home_power
 check 9-power-pressed
 
 # Small copies in the log so the screens can be reviewed without the artifact.
+command -v convert >/dev/null || { sudo apt-get update -q >/dev/null; sudo apt-get install -y -q imagemagick >/dev/null; }
 for name in 1-home-empty 4-configs-list 4b-add-menu 4c-more-menu 8-home-selected; do
     convert "screenshots/$name.png" -resize 300x -quality 55 "/tmp/$name.jpg"
     echo "SHOT $name $(base64 -w0 "/tmp/$name.jpg")"
