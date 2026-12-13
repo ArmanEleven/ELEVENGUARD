@@ -6,6 +6,7 @@ package com.wireguard.android.util
 
 import android.util.Base64
 import com.wireguard.android.Application
+import com.wireguard.android.model.ConfigMetadataStore
 import com.wireguard.config.Config
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,6 +25,7 @@ object SubscriptionImporter {
     private const val MAX_PAGE_BYTES = 1024 * 1024
     private const val MAX_CONFIG_BYTES = 256 * 1024
     private const val MAX_CONFIGS = 40
+    private const val MAX_LABEL_LENGTH = 48
 
     private data class ConfigSource(
         val uri: URI?,
@@ -124,8 +126,9 @@ object SubscriptionImporter {
                 val bytes = source.inlineText?.toByteArray(StandardCharsets.UTF_8)
                     ?: download(source.uri!!.toURL(), MAX_CONFIG_BYTES)
                 val config = Config.parse(ByteArrayInputStream(bytes))
-                val name = uniqueName(cleanName(source.name), existingNames)
+                val name = TunnelNames.unique(source.name, existingNames)
                 tunnelManager.create(name, config)
+                ConfigMetadataStore.putSubscription(name, source.name.trim().take(MAX_LABEL_LENGTH).ifBlank { name })
                 existingNames.add(name)
                 imported++
             } catch (error: Exception) {
@@ -282,16 +285,4 @@ object SubscriptionImporter {
     private fun fileName(uri: URI): String =
         uri.path.substringAfterLast('/').ifBlank { "WireGuard" }
             .removeSuffix(".conf").removeSuffix(".CONF")
-
-    private fun cleanName(value: String): String {
-        val cleaned = value.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().take(48)
-        return cleaned.ifBlank { "WireGuard" }
-    }
-
-    private fun uniqueName(base: String, existing: Set<String>): String {
-        if (base !in existing) return base
-        var index = 2
-        while ("$base ($index)" in existing) index++
-        return "$base ($index)"
-    }
 }
