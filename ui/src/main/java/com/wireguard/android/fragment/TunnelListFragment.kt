@@ -195,6 +195,7 @@ class TunnelListFragment : BaseFragment() {
                 binding.root.setOnClickListener {
                     if (actionMode == null) {
                         selectedTunnel = item
+                        (binding.root as MultiselectableRelativeLayout).setSingleSelected(true)
                     } else {
                         actionModeListener.toggleItemChecked(position)
                     }
