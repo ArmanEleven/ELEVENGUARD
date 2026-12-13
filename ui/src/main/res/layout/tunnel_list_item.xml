@@ -13,7 +13,7 @@
     <com.wireguard.android.widget.MultiselectableRelativeLayout
         android:id="@+id/tunnel_list_item"
         android:layout_width="match_parent"
-        android:layout_height="108dp"
+        android:layout_height="88dp"
         android:layout_marginStart="2dp"
         android:layout_marginEnd="2dp"
         android:layout_marginTop="4dp"
@@ -25,7 +25,7 @@
         android:clipToOutline="true">
         <LinearLayout
             android:id="@+id/protocol_strip"
-            android:layout_width="42dp"
+            android:layout_width="36dp"
             android:layout_height="match_parent"
             android:layout_alignParentStart="true"
             android:gravity="center"
@@ -63,7 +63,7 @@
                 android:id="@+id/tunnel_address"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="6dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="WireGuard configuration"
@@ -72,7 +72,7 @@
         </LinearLayout>
         <LinearLayout
             android:id="@+id/row_actions"
-            android:layout_width="148dp"
+            android:layout_width="126dp"
             android:layout_height="match_parent"
             android:layout_alignParentEnd="true"
             android:gravity="center"
@@ -80,14 +80,14 @@
             android:background="#29292B">
             <TextView
                 android:id="@+id/edit_config_button"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_margin="3dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_margin="2dp"
                 android:background="@drawable/v2box_action_circle"
                 android:gravity="center"
                 android:text="✎"
                 android:textColor="#F0F0F2"
-                android:textSize="21sp"/>
+                android:textSize="19sp"/>
             <TextView
                 android:id="@+id/share_config_button"
                 android:layout_width="40dp"
@@ -97,7 +97,7 @@
                 android:gravity="center"
                 android:text="↗"
                 android:textColor="#F0F0F2"
-                android:textSize="22sp"/>
+                android:textSize="20sp"/>
             <TextView
                 android:id="@+id/delete_config_button"
                 android:layout_width="40dp"
