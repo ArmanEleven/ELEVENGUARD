@@ -19,12 +19,15 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.ActionBar
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
+import com.wireguard.android.Application
 import com.wireguard.android.R
+import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.fragment.TunnelDetailFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
@@ -44,6 +47,21 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private var showingConfigs = false
     private var connectionChangeInProgress = false
     private var pingCheckInProgress = false
+    private var pendingPermissionTunnel: ObservableTunnel? = null
+
+    private val vpnPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val tunnel = pendingPermissionTunnel
+        pendingPermissionTunnel = null
+        if (result.resultCode == RESULT_OK && tunnel != null) {
+            startConnectionChange(tunnel)
+        } else {
+            connectionChangeInProgress = false
+            Toast.makeText(this, "مجوز اتصال VPN داده نشد", Toast.LENGTH_SHORT).show()
+            updateHomeStats()
+        }
+    }
 
     private fun handleBackPressed() {
         if (showingConfigs) {
@@ -202,6 +220,34 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
     private fun toggleConnection() {
         if (connectionChangeInProgress) return
+        val tunnel = selectedTunnel
+        if (tunnel == null) {
+            findViewById<TextView>(R.id.connection_message).text = "یک کانفیگ انتخاب کن"
+            Toast.makeText(this, "اول یک کانفیگ انتخاب کن", Toast.LENGTH_SHORT).show()
+            showConfigs()
+            return
+        }
+
+        val isConnecting = tunnel.state != Tunnel.State.UP
+        if (isConnecting && Application.getBackend() is GoBackend) {
+            try {
+                val permissionIntent = GoBackend.VpnService.prepare(this)
+                if (permissionIntent != null) {
+                    connectionChangeInProgress = true
+                    pendingPermissionTunnel = tunnel
+                    vpnPermissionLauncher.launch(permissionIntent)
+                    return
+                }
+            } catch (error: Throwable) {
+                Toast.makeText(this, error.message ?: "آماده‌سازی VPN ناموفق بود", Toast.LENGTH_LONG).show()
+                return
+            }
+        }
+        startConnectionChange(tunnel)
+    }
+
+    private fun startConnectionChange(tunnel: ObservableTunnel) {
+        if (connectionChangeInProgress && pendingPermissionTunnel == null) return
         connectionChangeInProgress = true
         val button = findViewById<View>(R.id.power_button)
         button.isEnabled = false
@@ -221,14 +267,6 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
         lifecycleScope.launch {
             try {
-                val tunnel = selectedTunnel
-                if (tunnel == null) {
-                    findViewById<TextView>(R.id.connection_message).text = "یک کانفیگ انتخاب کن"
-                    Toast.makeText(this@MainActivity, "Select a configuration first", Toast.LENGTH_SHORT).show()
-                    showConfigs()
-                    return@launch
-                }
-
                 val target = if (tunnel.state == Tunnel.State.UP) Tunnel.State.DOWN else Tunnel.State.UP
                 tunnel.setStateAsync(target)
                 kotlinx.coroutines.delay(300)
