@@ -81,5 +81,6 @@
     <color name="eg_accent_soft">#14314D</color>
     <color name="eg_connected">#3DD68C</color>
     <color name="eg_warning">#F5B94C</color>
+    <color name="eg_power_fill">#2F86C8</color>
     <color name="eg_error">#FF7A7A</color>
 </resources>

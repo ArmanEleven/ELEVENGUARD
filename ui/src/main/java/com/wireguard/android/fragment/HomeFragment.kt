@@ -22,7 +22,6 @@ import com.wireguard.android.connection.ConnectionViewModel
 import com.wireguard.android.connection.statusText
 import com.wireguard.android.model.ConfigMetadataStore
 import com.wireguard.android.util.QuantityFormatter
-import com.wireguard.android.widget.PowerButton
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -33,7 +32,6 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.findViewById<View>(R.id.home_power).setOnClickListener { (activity as? MainActivity)?.onPowerClick() }
         view.findViewById<View>(R.id.home_config).setOnClickListener { (activity as? MainActivity)?.showConfigs() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -43,10 +41,6 @@ class HomeFragment : Fragment() {
     }
 
     private fun render(view: View, state: ConnectionState) {
-        view.findViewById<PowerButton>(R.id.home_power).apply {
-            phase = state.phase
-            contentDescription = getString(if (state.active != null) R.string.eg_disconnect else R.string.eg_connect)
-        }
         view.findViewById<TextView>(R.id.home_status).text = state.statusText(view.context)
 
         val shown = state.selected ?: state.active
@@ -56,8 +50,6 @@ class HomeFragment : Fragment() {
             if (shown == null) R.string.eg_select_config_hint else R.string.eg_protocol_wireguard
         )
 
-        val stats = view.findViewById<View>(R.id.home_stats)
-        stats.visibility = if (state.active != null) View.VISIBLE else View.INVISIBLE
         view.findViewById<TextView>(R.id.home_duration).text =
             state.durationSeconds?.let { DateUtils.formatElapsedTime(it) } ?: "—"
         view.findViewById<TextView>(R.id.home_download).text = QuantityFormatter.formatBytes(state.rxBytes)

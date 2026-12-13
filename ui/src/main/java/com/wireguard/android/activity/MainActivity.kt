@@ -135,8 +135,6 @@ class MainActivity : BaseActivity() {
         TransitionManager.beginDelayedTransition(root)
         findViewById<View>(R.id.home_container).visibility = if (configs) View.GONE else View.VISIBLE
         findViewById<View>(R.id.configs_container).visibility = if (configs) View.VISIBLE else View.GONE
-        // Home has its own large power button.
-        findViewById<View>(R.id.dock_power).visibility = if (configs) View.VISIBLE else View.GONE
 
         styleNavItem(R.id.nav_home, R.id.nav_home_icon, R.id.nav_home_label, !configs)
         styleNavItem(R.id.nav_configs, R.id.nav_configs_icon, R.id.nav_configs_label, configs)
@@ -149,7 +147,6 @@ class MainActivity : BaseActivity() {
         findViewById<ImageView>(iconId).setColorFilter(color)
         findViewById<TextView>(labelId).apply {
             setTextColor(color)
-            visibility = if (selected) View.VISIBLE else View.GONE
         }
     }
 
@@ -169,9 +166,6 @@ class MainActivity : BaseActivity() {
     }
 
     private fun render(state: ConnectionState) {
-        val shown = state.selected ?: state.active
-        findViewById<TextView>(R.id.dock_name).text =
-            shown?.let { ConfigMetadataStore.displayName(it.name) } ?: getString(R.string.eg_select_config)
         findViewById<TextView>(R.id.dock_status).text = state.statusText(this)
         findViewById<TextView>(R.id.dock_ping).apply {
             visibility = if (state.active != null) View.VISIBLE else View.GONE

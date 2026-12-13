@@ -315,4 +315,5 @@
     <string name="eg_export_title">کانفیگ‌ها کپی شوند؟</string>
     <string name="eg_copy">کپی</string>
     <string name="eg_exported">کپی شد: %1$d</string>
+    <string name="eg_status">وضعیت</string>
 </resources>

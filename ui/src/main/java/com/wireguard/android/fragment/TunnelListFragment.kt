@@ -122,7 +122,6 @@ class TunnelListFragment : BaseFragment() {
             setOnClickListener { scanQrCode() }
         }
         view.findViewById<View>(R.id.config_more).setOnClickListener { showMenu(it, R.menu.config_more) }
-        view.findViewById<View>(R.id.config_ping).setOnClickListener { connection.measurePing() }
         view.findViewById<View>(R.id.filter_all).setOnClickListener { applyFilter(Filter.ALL) }
         view.findViewById<View>(R.id.filter_subscription).setOnClickListener { applyFilter(Filter.SUBSCRIPTION) }
         view.findViewById<View>(R.id.filter_local).setOnClickListener { applyFilter(Filter.LOCAL) }
@@ -148,12 +147,7 @@ class TunnelListFragment : BaseFragment() {
                     connection.state
                         .map { Triple(it.active, it.selected, it.ping) }
                         .distinctUntilChanged()
-                        .collectLatest { (active, _, ping) ->
-                            view.findViewById<TextView>(R.id.config_ping).apply {
-                                isEnabled = active != null && ping != Ping.Measuring
-                                alpha = if (active != null) 1f else 0.4f
-                                text = connection.state.value.pingText(context)
-                            }
+                        .collectLatest {
                             adapter.notifyDataSetChanged()
                         }
                 }

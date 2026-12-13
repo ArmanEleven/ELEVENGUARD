@@ -65,7 +65,7 @@ adb shell input keyevent KEYCODE_BACK
 check 7-back-from-editor
 tap nav_home
 check 8-home-selected
-tap home_power
+tap dock_power
 check 9-power-pressed
 
 # Small copies in the log so the screens can be reviewed without the artifact.

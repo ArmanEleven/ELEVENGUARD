@@ -333,4 +333,5 @@ Thanks again for your contribution.</string>
     <string name="eg_export_title">Copy configurations?</string>
     <string name="eg_copy">Copy</string>
     <string name="eg_exported">Copied: %1$d</string>
+    <string name="eg_status">Status</string>
 </resources>
